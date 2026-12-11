@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>2026AGU032</identifier>
+  <sender>magma.esdm.go.id</sender>
+  <sent>2026-12-01T07:39:00+08:00</sent>
+  <status>Actual</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <info>
+    <language>en-US</language>
+    <category>Geo</category>
+    <event>Volcanic Ash</event>
+    <urgency>Expected</urgency>
+    <severity>Minor</severity>
+    <certainty>Unknown</certainty>
+    <effective>2026-12-01T07:39:00+08:00</effective>
+    <expires>2026-12-01T13:39:00+08:00</expires>
+    <senderName>PVMBG / MAGMA Indonesia</senderName>
+    <headline>Agung — Volcanic Ash — GREEN</headline>
+    <description>Ash-cloud is not observed. Ash-cloud is not observed. </description>
+    <web>https://magma.esdm.go.id/volcano/vona/issued/2026AGU032/detail</web>
+    <parameter>
+      <valueName>notice_number</valueName>
+      <value>2026AGU032</value>
+    </parameter>
+    <parameter>
+      <valueName>aviation_color_code</valueName>
+      <value>GREEN</value>
+    </parameter>
+    <parameter>
+      <valueName>previous_color_code</valueName>
+      <value>GREEN</value>
+    </parameter>
+    <parameter>
+      <valueName>ash_height_m</valueName>
+      <value>0</value>
+    </parameter>
+    <parameter>
+      <valueName>amplitude_mm</valueName>
+      <value>0.0</value>
+    </parameter>
+    <parameter>
+      <valueName>duration_s</valueName>
+      <value>0.0</value>
+    </parameter>
+    <area>
+      <areaDesc>Agung (Karangasem, Bali)</areaDesc>
+      <circle>-8.342000,115.508000 10</circle>
+      <geocode>
+        <valueName>smithsonian</valueName>
+        <value>264020</value>
+      </geocode>
+    </area>
+  </info>
+</alert>

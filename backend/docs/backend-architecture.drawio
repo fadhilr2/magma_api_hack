@@ -1,0 +1,142 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="backend-arch" name="Backend architecture">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1640" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Backend architecture: modular monolith" style="text;html=1;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="0" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Clients -->
+        <mxCell id="console" value="&lt;b&gt;Operator console&lt;/b&gt;&lt;br&gt;React + TypeScript (browser)&lt;br&gt;operator · coordinator" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="120" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="village" value="&lt;b&gt;Village post&lt;/b&gt;&lt;br&gt;any phone browser&lt;br&gt;no login, no install" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="320" width="180" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Caddy -->
+        <mxCell id="caddy" value="&lt;b&gt;Caddy&lt;/b&gt;&lt;br&gt;automatic HTTPS&lt;br&gt;security headers&lt;br&gt;(HSTS, CSP)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="240" y="150" width="120" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- Container -->
+        <mxCell id="proc" value="FastAPI process · 1 uvicorn worker · Docker container" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="390" y="40" width="900" height="760" as="geometry" />
+        </mxCell>
+
+        <!-- Row labels -->
+        <mxCell id="lbl1" value="Interface" style="text;html=1;fontSize=10;fontColor=#666666;align=right;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="66" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl2" value="Application" style="text;html=1;fontSize=10;fontColor=#666666;align=right;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="178" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl3" value="Detection" style="text;html=1;fontSize=10;fontColor=#666666;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="288" width="60" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl4" value="Integration" style="text;html=1;fontSize=10;fontColor=#666666;align=right;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="428" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl5" value="Persistence" style="text;html=1;fontSize=10;fontColor=#666666;align=right;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="578" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Interface row -->
+        <mxCell id="api" value="&lt;b&gt;api/&lt;/b&gt;&lt;br&gt;REST /api/* (JSON, OpenAPI)&lt;br&gt;session cookie · role checks · CSRF header" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="90" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="public" value="&lt;b&gt;public/&lt;/b&gt;&lt;br&gt;GET/POST /r/{code}&lt;br&gt;receipt page (Jinja2, no JS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="90" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="static" value="&lt;b&gt;static&lt;/b&gt;&lt;br&gt;built console files at /" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="980" y="90" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Application row -->
+        <mxCell id="workflow" value="&lt;b&gt;workflow/&lt;/b&gt;&lt;br&gt;state machine&lt;br&gt;audit log" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="200" width="135" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="drafting" value="&lt;b&gt;drafting/&lt;/b&gt;&lt;br&gt;templates, glossary,&lt;br&gt;channel outputs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="555" y="200" width="135" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="dissem" value="&lt;b&gt;dissemination/&lt;/b&gt;&lt;br&gt;village links,&lt;br&gt;receipts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="700" y="200" width="135" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="sim" value="&lt;b&gt;simulation/&lt;/b&gt;&lt;br&gt;replay past record&lt;br&gt;(SIMULASI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="845" y="200" width="135" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="auth" value="&lt;b&gt;auth/&lt;/b&gt;&lt;br&gt;argon2, sessions,&lt;br&gt;roles" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="990" y="200" width="135" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="localise" value="&lt;b&gt;localise/&lt;/b&gt;&lt;br&gt;village → hazard&lt;br&gt;zones" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1135" y="200" width="135" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Detection row -->
+        <mxCell id="watcher" value="&lt;b&gt;watcher/&lt;/b&gt; (APScheduler, in-process)&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;• poll_volcano_levels · 2 min · volcano/list&lt;br&gt;• poll_eruptions · 2 min · ven/filter?code=&lt;br&gt;• poll_highlights · 5 min · home/esdm&lt;br&gt;• sweep_ground_movement / sweep_earthquakes · 30 min&lt;br&gt;• recheck_pending · 15 min&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="410" y="310" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="hazards" value="&lt;b&gt;hazards/&lt;/b&gt; adapters → NormalizedEvent&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;• volcano: level change (early warning), eruption (VEN)&lt;br&gt;• ground_movement: follow-up advisory&lt;br&gt;• earthquake: follow-up advisory, tsunami → BMKG&lt;br&gt;unwrap · parse dates · strip HTML · keep raw&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="730" y="310" width="330" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Integration row -->
+        <mxCell id="magma" value="magma/ client: the only module that calls MAGMA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="450" width="860" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="m_tok" value="&lt;b&gt;token store&lt;/b&gt;&lt;br&gt;encrypted in DB; re-login only after 401, never twice in 1 h" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="425" y="480" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="m_rate" value="&lt;b&gt;rate limiter&lt;/b&gt;&lt;br&gt;50/min bucket; daily soft cap 4,000, hard cap 4,800; honours Retry-After" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="635" y="480" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="m_cache" value="&lt;b&gt;cache&lt;/b&gt;&lt;br&gt;TTL per endpoint, single-flight, stale flagged with fetched_at" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="845" y="480" width="200" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="m_err" value="&lt;b&gt;errors &amp;amp; audit&lt;/b&gt;&lt;br&gt;10 s timeout, 1 retry; call log without token" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1055" y="480" width="200" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Persistence row -->
+        <mxCell id="db" value="&lt;b&gt;db/&lt;/b&gt; SQLModel sessions: one transaction per workflow step&lt;br&gt;all modules persist through their own service functions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="600" width="860" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rule" value="&lt;b&gt;Rules&lt;/b&gt;: only magma/ talks to MAGMA · modules call service functions, not each other's tables · level and recommendation copied verbatim into locked draft fields · outputs frozen at approval · every output carries &quot;MAGMA Indonesia, PVMBG&quot;, update time and &quot;bukan kanal peringatan resmi PVMBG&quot;" style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="410" y="690" width="680" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- External -->
+        <mxCell id="ext" value="&lt;b&gt;MAGMA API&lt;/b&gt; (PVMBG)&lt;br&gt;vsi.esdm.go.id/data&lt;br&gt;&lt;br&gt;/api/v2/** · Bearer token&lt;br&gt;60 req/min, 5,000 req/day&lt;br&gt;&lt;br&gt;/api/public/geohazard/my-location · no token" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="430" width="250" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="env" value="&lt;b&gt;Environment variables&lt;/b&gt; (server only)&lt;br&gt;MAGMA_APP_ID, MAGMA_SECRET_KEY,&lt;br&gt;APP_SECRET, seed passwords" style="shape=note;whiteSpace=wrap;html=1;size=14;fontSize=10;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="250" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="sqlite" value="&lt;b&gt;SQLite (WAL)&lt;/b&gt;&lt;br&gt;mounted volume&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;user · session · area_config · village · magma_token · magma_cache · magma_usage · watch_state · event · draft · draft_event · draft_log · dissemination&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="840" width="400" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="HTTPS /, /api/*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="console" target="caddy"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="220" y="160" /><mxPoint x="220" y="200" /></Array></mxGeometry></mxCell>
+        <mxCell id="e2" value="HTTPS /r/{code}" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="village" target="caddy"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="220" y="355" /><mxPoint x="220" y="320" /></Array></mxGeometry></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" edge="1" parent="1" source="caddy" target="api"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="202" /><mxPoint x="380" y="130" /></Array></mxGeometry></mxCell>
+        <mxCell id="e4" value="reverse proxy :8000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=9;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="caddy" target="public"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="300" y="60" /><mxPoint x="835" y="60" /></Array></mxGeometry></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="api" target="workflow"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="public" target="dissem"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="detect()" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="watcher" target="hazards"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" value="new Event → draft" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;exitX=0.7;exitY=0;exitDx=0;exitDy=0;" edge="1" parent="1" source="watcher" target="drafting"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="replay()" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="sim" target="hazards"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="912" y="300" /></Array></mxGeometry></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="hazards" target="magma"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="my-location" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="localise" target="magma"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1202" y="440" /></Array></mxGeometry></mxCell>
+        <mxCell id="e12" value="HTTPS · Bearer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;startArrow=none;fontSize=10;" edge="1" parent="1" source="magma" target="ext"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" value="secrets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="env" target="magma"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1465" y="400" /><mxPoint x="1310" y="400" /><mxPoint x="1310" y="478" /></Array></mxGeometry></mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;startArrow=block;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.9;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="db" target="sqlite"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1141" y="820" /><mxPoint x="1000" y="820" /></Array></mxGeometry></mxCell>
+        <mxCell id="e15" value="state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;dashed=1;" edge="1" parent="1" source="magma" target="db"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

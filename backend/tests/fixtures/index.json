@@ -1,0 +1,362 @@
+{
+  "login_stakeholder__200.json": {
+    "folder": "Authentication",
+    "request": "Login",
+    "example": "Response - Login",
+    "method": "POST",
+    "url": "{{url}}/api/login/stakeholder?app_id={{app-id}}&secret_key={{app-secret}}",
+    "status": 200
+  },
+  "login_stakeholder__401.json": {
+    "folder": "Authentication",
+    "request": "Login",
+    "example": "Response - Invalid credentials (401)",
+    "method": "POST",
+    "url": "{{url}}/api/login/stakeholder?app_id={{app-id}}&secret_key={{app-secret}}",
+    "status": 401
+  },
+  "login_stakeholder__429.json": {
+    "folder": "Authentication",
+    "request": "Login",
+    "example": "Response - Login limit reached (429)",
+    "method": "POST",
+    "url": "{{url}}/api/login/stakeholder?app_id={{app-id}}&secret_key={{app-secret}}",
+    "status": 429
+  },
+  "press_release__200.json": {
+    "folder": "Geohazard API/Status dan Informasi",
+    "request": "Daftar Laporan Khusus",
+    "example": "Response - Daftar Laporan Khusus",
+    "method": "GET",
+    "url": "{{url}}/api/v2/press-release?page=1&limit=10&volcode=KRA&end_date=2026-07-25",
+    "status": 200
+  },
+  "press_release_route__200.json": {
+    "folder": "Geohazard API/Status dan Informasi",
+    "request": "Detail Laporan Khusus",
+    "example": "Response - Detail Laporan Khusus",
+    "method": "GET",
+    "url": "{{url}}/api/v2/press-release/:route",
+    "status": 200
+  },
+  "volcano_list__200.json": {
+    "folder": "Geohazard API/Status dan Informasi",
+    "request": "Daftar Gunung Api Aktif",
+    "example": "Response - Daftar Gunung Api Aktif",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/list",
+    "status": 200
+  },
+  "volcano_list_status__200.json": {
+    "folder": "Geohazard API/Status dan Informasi",
+    "request": "Tingkat Aktivitas Gunung Api",
+    "example": "Response - Tingkat Aktivitas Gunung Api",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/list/status",
+    "status": 200
+  },
+  "volcano_list_status_date__200.json": {
+    "folder": "Geohazard API/Status dan Informasi",
+    "request": "Tingkat Aktivitas Gunung Api dan Tanggal Berlaku",
+    "example": "Response - Tingkat Aktivitas Gunung Api dan Tanggal Berlaku",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/list/status-date",
+    "status": 200
+  },
+  "home_esdm__200.json": {
+    "folder": "Geohazard API/Status dan Informasi",
+    "request": "Highlights",
+    "example": "Response - Highlights",
+    "method": "GET",
+    "url": "{{url}}/api/v2/home/esdm",
+    "status": 200
+  },
+  "volcano_var__200.json": {
+    "folder": "Geohazard API/Gunung Api/VAR (Volcano Activity Report)",
+    "request": "Daftar Laporan",
+    "example": "Response - Daftar Laporan",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/var",
+    "status": 200
+  },
+  "volcano_var_code__200.json": {
+    "folder": "Geohazard API/Gunung Api/VAR (Volcano Activity Report)",
+    "request": "Laporan Aktivitas per Gunung Api",
+    "example": "Response - Laporan Aktivitas per Gunung Api",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/var/:code",
+    "status": 200
+  },
+  "volcano_var_code_noticenumber__200.json": {
+    "folder": "Geohazard API/Gunung Api/VAR (Volcano Activity Report)",
+    "request": "Laporan Aktivitas by Code dan Noticenumber",
+    "example": "Response - Laporan Aktivitas by Code dan Noticenumber",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/var/:code/:noticenumber",
+    "status": 200
+  },
+  "volcano_var_filter__200.json": {
+    "folder": "Geohazard API/Gunung Api/VAR (Volcano Activity Report)",
+    "request": "Cari Laporan",
+    "example": "Response - Cari Laporan",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/var/filter?code=KRA&start_date=2026-07-01&end_date=2026-07-13",
+    "status": 200
+  },
+  "volcano_ven__200.json": {
+    "folder": "Geohazard API/Gunung Api/VEN (Volcano Eruption Notice)",
+    "request": "Daftar Kejadian Letusan",
+    "example": "Response - Daftar Kejadian Letusan",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/ven?page=1",
+    "status": 200
+  },
+  "volcano_ven_id__200.json": {
+    "folder": "Geohazard API/Gunung Api/VEN (Volcano Eruption Notice)",
+    "request": "Data per Kejadian Letusan",
+    "example": "Response - Data per Kejadian Letusan",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/ven/:id",
+    "status": 200
+  },
+  "volcano_ven_latest__200.json": {
+    "folder": "Geohazard API/Gunung Api/VEN (Volcano Eruption Notice)",
+    "request": "Kejadian Letusan Terkini",
+    "example": "Response - Kejadian Letusan Terkini",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/ven/latest",
+    "status": 200
+  },
+  "volcano_ven_filter__200.json": {
+    "folder": "Geohazard API/Gunung Api/VEN (Volcano Eruption Notice)",
+    "request": "Cari Kejadian Letusan",
+    "example": "Response - Cari Kejadian Letusan",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/ven/filter?code=KRA&start_date=2026-07-01&end_date=2026-07-13",
+    "status": 200
+  },
+  "volcano_vona__200.json": {
+    "folder": "Geohazard API/Gunung Api/VONA (Volcano Observatory Notice for Aviation)",
+    "request": "Daftar VONA",
+    "example": "Response - Daftar VONA",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/vona",
+    "status": 200
+  },
+  "volcano_vona_uuid__200.json": {
+    "folder": "Geohazard API/Gunung Api/VONA (Volcano Observatory Notice for Aviation)",
+    "request": "VONA by ID",
+    "example": "Response - VONA by ID",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/vona/:uuid",
+    "status": 200
+  },
+  "volcano_vona_latest__200.json": {
+    "folder": "Geohazard API/Gunung Api/VONA (Volcano Observatory Notice for Aviation)",
+    "request": "VONA Terkini",
+    "example": "Response - VONA Terkini",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/vona/latest",
+    "status": 200
+  },
+  "volcano_vona_filter__200.json": {
+    "folder": "Geohazard API/Gunung Api/VONA (Volcano Observatory Notice for Aviation)",
+    "request": "Cari VONA",
+    "example": "Response - Cari VONA",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/vona/filter?code=KRA&start_date=2026-07-01&end_date=2026-07-13",
+    "status": 200
+  },
+  "volcano_visual__200.json": {
+    "folder": "Geohazard API/Gunung Api/Visual",
+    "request": "Visual Monitoring",
+    "example": "Response - Visual Monitoring",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/visual",
+    "status": 200
+  },
+  "volcano_visual_id_detail__200.json": {
+    "folder": "Geohazard API/Gunung Api/Visual",
+    "request": "Visual by ID",
+    "example": "Response - Visual by ID",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/visual/:id/detail",
+    "status": 200
+  },
+  "volcano_helicorder__200.json": {
+    "folder": "Geohazard API/Gunung Api/Seismik",
+    "request": "Helicorder",
+    "example": "Response - Helicorder",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/helicorder",
+    "status": 200
+  },
+  "volcano_helicorder_scnl_detail__200.json": {
+    "folder": "Geohazard API/Gunung Api/Seismik",
+    "request": "Render",
+    "example": "Response - Render",
+    "method": "GET",
+    "url": "{{url}}/api/v2/volcano/helicorder/:scnl/detail",
+    "status": 200
+  },
+  "ground_movement__200.json": {
+    "folder": "Geohazard API/Gerakan Tanah",
+    "request": "Daftar Tanggapan Gerakan Tanah",
+    "example": "Contoh Response - Daftar Tanggapan Gerakan Tanah",
+    "method": "GET",
+    "url": "{{url}}/api/v2/ground-movement",
+    "status": 200
+  },
+  "ground_movement_id__200.json": {
+    "folder": "Geohazard API/Gerakan Tanah",
+    "request": "Gerakan Tanah by ID",
+    "example": "Contoh Response - Gerakan Tanah by ID",
+    "method": "GET",
+    "url": "{{url}}/api/v2/ground-movement/65e862d6-9f63-4bca-9e76-f2088a01c3dc",
+    "status": 200
+  },
+  "ground_movement_latest__200.json": {
+    "folder": "Geohazard API/Gerakan Tanah",
+    "request": "Tanggapan Kejadian Terkini",
+    "example": "Contoh Response - Tanggapan Kejadian Terkini",
+    "method": "GET",
+    "url": "{{url}}/api/v2/ground-movement/latest",
+    "status": 200
+  },
+  "ground_movement_filter__200.json": {
+    "folder": "Geohazard API/Gerakan Tanah",
+    "request": "Cari Tanggapan Kejadian",
+    "example": "Contoh Response - Cari Tanggapan Kejadian",
+    "method": "GET",
+    "url": "{{url}}/api/v2/ground-movement/filter?start_date=2026-01-01&end_date=2026-07-13&search=&province_id=&city_id=&page=1",
+    "status": 200
+  },
+  "earthquake_tsunami__200.json": {
+    "folder": "Geohazard API/Gempa Bumi",
+    "request": "Daftar Kajian Gempa Bumi",
+    "example": "Daftar Kajian Gempa Bumi",
+    "method": "GET",
+    "url": "{{url}}/api/v2/earthquake-tsunami",
+    "status": 200
+  },
+  "earthquake_tsunami_id__200.json": {
+    "folder": "Geohazard API/Gempa Bumi",
+    "request": "Gempa by ID",
+    "example": "Gempa by ID",
+    "method": "GET",
+    "url": "{{url}}/api/v2/earthquake-tsunami/425e2970-1de8-4678-aeaa-f272f1b3d69d",
+    "status": 200
+  },
+  "earthquake_tsunami_latest__200.json": {
+    "folder": "Geohazard API/Gempa Bumi",
+    "request": "Kejadian Gempa Bumi Terkini",
+    "example": "Kejadian Gempa Bumi Terkini",
+    "method": "GET",
+    "url": "{{url}}/api/v2/earthquake-tsunami/latest",
+    "status": 200
+  },
+  "earthquake_tsunami_filter__200.json": {
+    "folder": "Geohazard API/Gempa Bumi",
+    "request": "Cari Kejadian Gempa Bumi",
+    "example": "Cari Kejadian Gempa Bumi",
+    "method": "GET",
+    "url": "{{url}}/api/v2/earthquake-tsunami/filter?start_date=2026-10-01&end_date=2026-10-31&search=&page=1",
+    "status": 200
+  },
+  "geohazard_dashboard_gunung_api__200.json": {
+    "folder": "Geohazard API/Geohazard Dashboard",
+    "request": "Tingkat Aktivitas Gunung Api",
+    "example": "Tingkat Aktivitas Gunung Api",
+    "method": "GET",
+    "url": "{{url}}/api/v2/geohazard-dashboard/gunung-api",
+    "status": 200
+  },
+  "geohazard_dashboard_rektek__200.json": {
+    "folder": "Geohazard API/Geohazard Dashboard",
+    "request": "Rekomendasi Teknis",
+    "example": "Rekomendasi Teknis",
+    "method": "GET",
+    "url": "{{url}}/api/v2/geohazard-dashboard/rektek",
+    "status": 200
+  },
+  "geohazard_dashboard_statistics__200.json": {
+    "folder": "Geohazard API/Geohazard Dashboard",
+    "request": "Statistics",
+    "example": "Statistics",
+    "method": "GET",
+    "url": "{{url}}/api/v2/geohazard-dashboard/statistics?period=1",
+    "status": 200
+  },
+  "area_provinces__200.json": {
+    "folder": "Geohazard API/Wilayah Administratif",
+    "request": "Daftar Provinsi",
+    "example": "Contoh Response - Daftar Provinsi",
+    "method": "GET",
+    "url": "{{url}}/api/v2/area/provinces",
+    "status": 200
+  },
+  "area_provinces_id_cities__200.json": {
+    "folder": "Geohazard API/Wilayah Administratif",
+    "request": "Daftar Kabupaten dan Kota",
+    "example": "Contoh Response - Daftar Kabupaten dan Kota",
+    "method": "GET",
+    "url": "{{url}}/api/v2/area/provinces/11/cities",
+    "status": 200
+  },
+  "area_cities_id_districts__200.json": {
+    "folder": "Geohazard API/Wilayah Administratif",
+    "request": "Daftar Kecamatan",
+    "example": "Contoh Response - Daftar Kecamatan",
+    "method": "GET",
+    "url": "{{url}}/api/v2/area/cities/1107/districts",
+    "status": 200
+  },
+  "public_geohazard_my_location__200.json": {
+    "folder": "Geospatial API",
+    "request": "Geohazard Location Awareness",
+    "example": "Response - My Location",
+    "method": "GET",
+    "url": "{{url}}/api/public/geohazard/my-location?lat=-7.542&lng=110.446",
+    "status": 200
+  },
+  "public_geohazard_map_layer_layers__200.json": {
+    "folder": "Geospatial API",
+    "request": "Workspaces & Layers",
+    "example": "Response - List Workspaces & Layers",
+    "method": "GET",
+    "url": "{{url}}/api/public/geohazard/map-layer/layers",
+    "status": 200
+  },
+  "public_cap_vona_noticenumber__200.xml": {
+    "folder": "Common Alerting Protocol (CAP)",
+    "request": "VONA by Notice Number",
+    "example": "Response - VONA by Notice Number",
+    "method": "GET",
+    "url": "{{url}}/api/public/cap/vona/:noticeNumber",
+    "status": 200
+  },
+  "public_cap_vona_latest_smithsonianid__200.xml": {
+    "folder": "Common Alerting Protocol (CAP)",
+    "request": "VONA by Volcano",
+    "example": "Response - VONA by Volcano",
+    "method": "GET",
+    "url": "{{url}}/api/public/cap/vona/latest/:smithsonianId",
+    "status": 200
+  },
+  "public_cap_ven_uuid__200.xml": {
+    "folder": "Common Alerting Protocol (CAP)",
+    "request": "VEN by UUID",
+    "example": "Response - VEN by UUID",
+    "method": "GET",
+    "url": "{{url}}/api/public/cap/ven/:uuid",
+    "status": 200
+  },
+  "public_cap_feed__200.xml": {
+    "folder": "Common Alerting Protocol (CAP)",
+    "request": "Feed",
+    "example": "Response - Feed",
+    "method": "GET",
+    "url": "{{url}}/api/public/cap/feed",
+    "status": 200
+  }
+}
