@@ -11,7 +11,9 @@ def test_health_ok(client):
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
-    assert body["magma_credentials_configured"] is False
+    assert body["magma"]["status"] == "not_configured"
+    assert body["magma"]["budget"]["used_today"] == 0
+    assert body["magma"]["token"]["present"] is False
 
 
 def test_database_created_with_wal(client, settings):

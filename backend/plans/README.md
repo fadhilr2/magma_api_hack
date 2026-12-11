@@ -1,0 +1,48 @@
+# Development plans
+
+One plan per phase of `docs/backend-phases.md`, named `phase-NN-<slug>.md` (for example `phase-02-volcano-watcher.md`).
+
+- **Before coding:** write the plan and agree on it.
+- **While coding:** record any change to the plan under Deviations.
+- **At close:** set Status to Done, fill in Result (test counts, manual check), list what is carried forward, and update `docs/feature-map.md`.
+
+## Template
+
+```markdown
+# Phase N: <feature IDs and names>
+
+> **Status:** Planned | In progress | Done, <date>
+> **Features:** <IDs from docs/feature-map.md>
+> **References:** docs/backend-phases.md Phase N; docs/backend_architecture.md §…
+
+## Context
+Why this phase, and what it must achieve.
+
+## Scope
+Features and the modules each one touches.
+
+## Design
+Per module: what it does and the key decisions.
+
+## Tests
+Automated cases to write.
+
+## Manual check
+Steps for a person to run against the live app or API.
+
+## Exit
+Criteria from docs/backend-phases.md.
+
+## Deviations
+Changes from the plan or the architecture doc, and why.
+
+## Result
+Test counts, manual-check outcome, what is carried forward.
+```
+
+## Index
+
+| Phase | Plan | Status |
+|---|---|---|
+| 0 | Project skeleton (no plan written) | Done |
+| 1 | [phase-01-magma-client.md](phase-01-magma-client.md) | Done |

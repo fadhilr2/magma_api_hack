@@ -32,7 +32,18 @@ Rules (from the MAGMA terms and `docs/backend_architecture.md` §4, §13):
 - Budget: 60 requests/min and 5,000/day per app_id, shared by everyone using the same credentials.
 - Changing `APP_SECRET` makes the stored token unreadable; the app then logs in again (subject to the 1-per-hour limit).
 
-`GET /api/health` shows `magma_credentials_configured: true` once both MAGMA values are set.
+`GET /api/health` shows `magma.credentials_configured: true` once both MAGMA values are set.
+
+## Manual MAGMA checks
+
+`scripts/magma.py` calls MAGMA through the app's own client (same `.env`, database and stored token):
+
+```sh
+uv run python scripts/magma.py status        # token and budget state, no network
+uv run python scripts/magma.py login         # first login, or confirms the stored token is reused
+uv run python scripts/magma.py volcanoes --min-level 2
+uv run python scripts/magma.py get volcano/var/SEM
+```
 
 ## Tests
 

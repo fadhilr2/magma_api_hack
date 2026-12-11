@@ -214,6 +214,7 @@
 
 ## Working agreements
 
+- Each phase starts with a plan in `plans/` (see `plans/README.md`) and closes by updating it.
 - One phase at a time; a phase closes only when its exit check passes and `feature-map.md` is updated.
 - No live MAGMA calls in tests; the live API is touched only in manual checks.
 - Any change to scope or design goes into `backend_architecture.md` first, then the code.

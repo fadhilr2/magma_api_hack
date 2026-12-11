@@ -11,8 +11,8 @@ Not features on their own, but every feature depends on them.
 
 | ID | Foundation | Backend modules | Phase | Status |
 |---|---|---|---|---|
-| B1 | MAGMA client: token store, rate limit, cache, errors | `magma/` | 1 | Not started |
-| B2 | Health view: token state, budget used, last polls, stale flags | `api/`, `magma/`, `watcher/` | 1 | Not started |
+| B1 | MAGMA client: token store, rate limit, cache, errors | `magma/` | 1 | Done |
+| B2 | Health view: token state, budget used, last polls, stale flags | `api/`, `magma/`, `watcher/` | 1, 2 | In progress (last polls in Phase 2) |
 | B3 | Data model and database | `db/`, `models.py` | 1–7 (tables added per phase) | Not started |
 | B4 | Login and roles (operator, coordinator) | `auth/`, `api/` | 3 | Not started |
 | B5 | Area setup: province, regency, volcano(es) | `api/`, `magma/` (`area/*`, `volcano/list`) | 6 | Not started |
@@ -51,8 +51,8 @@ These apply to every feature; check them when a feature is marked Done.
 
 | ID | Constraint | Enforced in | Status |
 |---|---|---|---|
-| C1 | All MAGMA calls via the backend; token server-side; log in once | `magma/`, `config.py` | Not started |
-| C2 | Server-side cache; 60/min and 5,000/day respected; polling well above 3 s | `magma/`, `watcher/` | Not started |
+| C1 | All MAGMA calls via the backend; token server-side; log in once | `magma/`, `config.py` | Done |
+| C2 | Server-side cache; 60/min and 5,000/day respected; polling well above 3 s | `magma/`, `watcher/` | In progress (watcher pacing in Phase 2) |
 | C3 | Level and recommendation exactly as MAGMA returns them | `hazards/`, `drafting/` (locked fields), `workflow/` | Not started |
 | C4 | "MAGMA Indonesia, PVMBG", update time and disclaimer on every view and message | `drafting/` templates, `public/`, console layout | Not started |
 | C5 | Human approval before anything is sent; no auto-advance | `workflow/` | Not started |

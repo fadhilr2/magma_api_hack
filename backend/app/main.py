@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from app.api import routes_health
 from app.config import Settings, get_settings
 from app.db import create_tables, make_engine
+from app.magma.client import MagmaClient
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = make_engine(settings)
         create_tables(engine)
         app.state.engine = engine
+        app.state.magma = MagmaClient(settings, engine)
 
         scheduler = AsyncIOScheduler(job_defaults={"max_instances": 1, "coalesce": True})
         app.state.scheduler = scheduler
@@ -32,6 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             if scheduler.running:
                 scheduler.shutdown(wait=False)
+            await app.state.magma.aclose()
             engine.dispose()
 
     app = FastAPI(
