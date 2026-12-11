@@ -20,58 +20,20 @@ from app.magma.errors import (
 )
 from app.magma.ratelimit import HARD_CAP, PRIORITY_CAP
 from app.models import MagmaToken, MagmaUsage
-from tests.conftest import load_fixture
+from tests.conftest import (
+    BASE,
+    LOGIN_URL,
+    TEST_SECRET,
+    TEST_TOKEN,
+    load_fixture,
+    login_ok,
+    make_client,
+)
 
-BASE = "https://magma.test/data"
-LOGIN = f"{BASE}/api/login/stakeholder"
 VLIST = f"{BASE}/api/v2/volcano/list"
-SECRET = "very-secret-key-value"
-TOKEN = "issued-token-abc"
-
-
-class FakeClock:
-    def __init__(self):
-        self.now = datetime(2026, 12, 11, 3, 0, tzinfo=UTC)
-
-    def __call__(self):
-        return self.now
-
-    def advance(self, **kw):
-        self.now += timedelta(**kw)
-
-    async def sleep(self, seconds: float):
-        self.advance(seconds=seconds)
-
-
-@pytest.fixture
-def clock():
-    return FakeClock()
-
-
-@pytest.fixture
-def cfg(settings):
-    return settings.model_copy(
-        update={"magma_base_url": BASE, "magma_app_id": "11111111-2222-3333-4444-555555555555",
-                "magma_secret_key": __import__("pydantic").SecretStr(SECRET)}
-    )
-
-
-@pytest.fixture
-def engine(cfg):
-    e = make_engine(cfg)
-    create_tables(e)
-    yield e
-    e.dispose()
-
-
-def make_client(cfg, engine, clock):
-    http = httpx.AsyncClient(base_url=cfg.magma_base_url)
-    return MagmaClient(cfg, engine, http=http, clock=clock, sleep=clock.sleep)
-
-
-def login_ok():
-    return httpx.Response(200, json={"token": TOKEN, "type": "Bearer", "days_remaining": 600,
-                                     "expired_at": "2028-04-09 00:00:00"})
+LOGIN = LOGIN_URL
+SECRET = TEST_SECRET
+TOKEN = TEST_TOKEN
 
 
 VOLCANOES = load_fixture("volcano_list__200.json")

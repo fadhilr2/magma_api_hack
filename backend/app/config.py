@@ -2,9 +2,10 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import Field, SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -35,7 +36,17 @@ class Settings(BaseSettings):
 
     # Watcher
     watcher_enabled: bool = False
+    # Volcano codes to watch, comma-separated in env (e.g. "SMR,LEW").
+    # Phase 6 moves this into area_config, seeded from here.
+    watch_volcano_codes: Annotated[list[str], NoDecode] = []
     tz_display: str = "Asia/Jakarta"
+
+    @field_validator("watch_volcano_codes", mode="before")
+    @classmethod
+    def _split_codes(cls, v):
+        if isinstance(v, str):
+            v = v.split(",")
+        return [c.strip().upper() for c in (v or []) if c and c.strip()]
 
     @property
     def magma_credentials_configured(self) -> bool:

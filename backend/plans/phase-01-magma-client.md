@@ -44,6 +44,8 @@ One client that every module uses, which can never burn the login limit or the d
 
 ## Manual check
 
+How to run the server and the scripts: [how-to-run.md](how-to-run.md).
+
 Done by the user on 2026-12-11 against the live API, all passed:
 
 1. `scripts/magma.py login`: first login, token stored.

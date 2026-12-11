@@ -1,0 +1,23 @@
+"""Map MAGMA client errors to HTTP responses for the console API."""
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.magma.errors import MagmaError, MagmaNotFound, MagmaUnavailable
+
+
+def install(app: FastAPI) -> None:
+    @app.exception_handler(MagmaNotFound)
+    async def _not_found(_: Request, exc: MagmaNotFound):
+        return JSONResponse(status_code=404, content={"detail": f"Not found in MAGMA: {exc}"})
+
+    @app.exception_handler(MagmaUnavailable)
+    async def _unavailable(_: Request, exc: MagmaUnavailable):
+        body = {"detail": f"MAGMA unavailable: {exc.reason}"}
+        if exc.retry_at:
+            body["retry_at"] = exc.retry_at.isoformat()
+        return JSONResponse(status_code=503, content=body)
+
+    @app.exception_handler(MagmaError)
+    async def _other(_: Request, exc: MagmaError):
+        return JSONResponse(status_code=502, content={"detail": f"MAGMA error: {exc}"})

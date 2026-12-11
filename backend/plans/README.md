@@ -6,6 +6,8 @@ One plan per phase of `docs/backend-phases.md`, named `phase-NN-<slug>.md` (for 
 - **While coding:** record any change to the plan under Deviations.
 - **At close:** set Status to Done, fill in Result (test counts, manual check), list what is carried forward, and update `docs/feature-map.md`.
 
+Commands for running the server, the tests and the manual-check scripts: [how-to-run.md](how-to-run.md). Add new scripts there as phases add them.
+
 ## Template
 
 ```markdown
@@ -46,3 +48,4 @@ Test counts, manual-check outcome, what is carried forward.
 |---|---|---|
 | 0 | Project skeleton (no plan written) | Done |
 | 1 | [phase-01-magma-client.md](phase-01-magma-client.md) | Done |
+| 2 | [phase-02-volcano-watcher.md](phase-02-volcano-watcher.md) | In progress |

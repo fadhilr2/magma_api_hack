@@ -3,15 +3,22 @@
 One worker only: the watcher runs inside this process (docs/backend_architecture.md §1).
 """
 
+import logging
 from contextlib import asynccontextmanager
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 
-from app.api import routes_health
+from app.api import errors, routes_events, routes_health, routes_simulation
 from app.config import Settings, get_settings
 from app.db import create_tables, make_engine
 from app.magma.client import MagmaClient
+from app.simulation.service import SimulationService
+from app.watcher.jobs import Watcher, register_jobs
+
+log = logging.getLogger("app")
+# uvicorn only configures its own loggers; show ours (detections, watcher) too.
+logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s: %(message)s")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -22,13 +29,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = make_engine(settings)
         create_tables(engine)
         app.state.engine = engine
-        app.state.magma = MagmaClient(settings, engine)
+        magma = MagmaClient(settings, engine)
+        watcher = Watcher(settings, magma, engine)
+        app.state.magma = magma
+        app.state.watcher = watcher
+        app.state.simulation = SimulationService(watcher.adapter, engine)
 
         scheduler = AsyncIOScheduler(job_defaults={"max_instances": 1, "coalesce": True})
         app.state.scheduler = scheduler
-        if settings.watcher_enabled:
-            # Watcher jobs are registered here from Phase 2.
+        if settings.watcher_enabled and settings.watch_volcano_codes:
+            register_jobs(scheduler, watcher)
             scheduler.start()
+            log.info("Watcher started for %s", ", ".join(settings.watch_volcano_codes))
+        elif settings.watcher_enabled:
+            log.warning("WATCHER_ENABLED is true but WATCH_VOLCANO_CODES is empty; watcher not started")
         try:
             yield
         finally:
@@ -43,7 +57,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    errors.install(app)
     app.include_router(routes_health.router)
+    app.include_router(routes_events.router)
+    app.include_router(routes_simulation.router)
     return app
 
 

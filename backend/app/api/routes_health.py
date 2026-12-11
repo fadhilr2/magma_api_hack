@@ -2,7 +2,7 @@
 
 Shows the MAGMA client's state without making a MAGMA call: token state (never
 the token), budget used today, cache, recent outbound calls. Phase 2 adds the
-last poll per watcher job; Phase 3 puts it behind login.
+state of each watcher job (B2); Phase 3 puts it behind login.
 """
 
 from fastapi import APIRouter, Request
@@ -20,6 +20,7 @@ def health(request: Request) -> dict:
     token = magma.tokens.state()
     budget = magma.budget.state()
     entries, expired = magma.cache.count()
+    scheduler = getattr(request.app.state, "scheduler", None)
 
     if not token.configured:
         magma_status = "not_configured"
@@ -32,7 +33,12 @@ def health(request: Request) -> dict:
 
     return {
         "status": "ok",
-        "watcher_enabled": settings.watcher_enabled,
+        "watcher": {
+            "enabled": settings.watcher_enabled,
+            "running": bool(scheduler and scheduler.running),
+            "watched_codes": settings.watch_volcano_codes,
+            "jobs": request.app.state.watcher.job_states(),
+        },
         "magma": {
             "status": magma_status,
             "credentials_configured": token.configured,
