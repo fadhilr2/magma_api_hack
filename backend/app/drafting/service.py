@@ -20,7 +20,7 @@ from sqlmodel import Session, select
 
 from app.drafting.builder import DraftBuilder, default_editable
 from app.localise import service as localise
-from app.localise.area import get_area
+from app.localise.area import get_area, issuer_name
 from app.models import Draft, DraftEvent, Event
 from app.timeutil import Clock, utcnow
 from app.workflow.log import add_log
@@ -68,7 +68,7 @@ class DraftService:
                 hazard=event.hazard,
                 subtype=event.subtype,
                 simulated=event.simulated,
-                locked_json=self.builder.build_locked(event, villages),
+                locked_json=self.builder.build_locked(event, villages, issuer_name(area)),
                 editable_json=default_editable(area.pusdalops_contact if area else "",
                                                [v["id"] for v in villages]),
                 created_at=now,

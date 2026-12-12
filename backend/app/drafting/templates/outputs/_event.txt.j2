@@ -1,0 +1,19 @@
+{# Event lines shared by WhatsApp and social: PVMBG text quoted as stored (C3). #}
+{% if locked.subtype == "eruption" %}Waktu erupsi: {% endif %}{{ locked.event_time_label }}
+Tingkat aktivitas: {{ locked.level_label or "(label belum tersedia dari MAGMA)" }}
+
+Rekomendasi PVMBG:
+{{ locked.recommendation or "(rekomendasi belum tersedia; lihat tautan MAGMA)" }}
+{% for n in locked.notes %}
+
+Catatan: {{ n }}
+{% endfor %}
+{% if locked.attached_eruptions %}
+
+Laporan erupsi berikutnya: {{ locked.attached_eruptions | length }} (lihat pesan lengkap).
+{% endif %}
+{% if editable.notes %}
+
+Catatan BPBD:
+{{ editable.notes }}
+{% endif %}

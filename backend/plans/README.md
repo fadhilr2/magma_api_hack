@@ -55,3 +55,4 @@ Test counts, manual-check outcome, what is carried forward.
 | 5 | [phase-05-workflow.md](phase-05-workflow.md) | Done |
 | 6 | [phase-06-area-villages.md](phase-06-area-villages.md) | Done |
 | 7 | [phase-07-receipts.md](phase-07-receipts.md) | Done |
+| 8 | [phase-08-verification-outputs.md](phase-08-verification-outputs.md) | Done |

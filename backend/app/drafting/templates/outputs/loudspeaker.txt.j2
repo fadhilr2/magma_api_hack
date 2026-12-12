@@ -1,0 +1,30 @@
+{# Loudspeaker script for one village.
+   Standard text: BNPB (2012), Pedoman Sistem Peringatan Dini Berbasis Masyarakat, §3.2.2
+   "Format Informasi Peringatan Dini" (teks standar pengeras suara):
+     "Disini ... (pemberi peringatan), berdasarkan kondisi ... (gejala alam), maka disampaikan
+      kepada masyarakat bahwa situasi ... (jenis bencana) ditetapkan pada status ... (status).
+      Untuk masyarakat di sekitar ... (daerah/desa) dihimbau untuk ... (respon masyarakat).
+      Tunggu informasi lanjutan dari ... (lembaga pemberi peringatan)."
+   The slots are filled from the draft; PVMBG's level label and recommendation are quoted as stored. #}
+{% if locked.simulated %}
+PERHATIAN: INI SIMULASI, BUKAN KEJADIAN NYATA.
+
+{% endif %}
+Di sini {{ issuer }}. Berdasarkan kondisi {% if locked.subtype == "eruption" %}erupsi Gunung {{ locked.subject_name }} pada {{ locked.event_time_label }}{% else %}aktivitas Gunung {{ locked.subject_name }} menurut laporan PVMBG{% endif %}, maka disampaikan kepada masyarakat bahwa situasi gunung api Gunung {{ locked.subject_name }} ditetapkan pada status {{ locked.level_label or "(status belum tersedia dari MAGMA)" }}.
+
+Untuk masyarakat di sekitar {{ v.name }}{% if v.krb %}, yang berada di {{ v.krb_label }} Gunung {{ locked.subject_name }}{% endif %}, dihimbau: {{ response or "mengikuti rekomendasi PVMBG di bawah ini" }}{{ "." if response and not response.endswith(".") else "" }}
+
+{% if village_note %}
+Pesan BPBD untuk {{ v.name }}: {{ village_note }}
+
+{% endif %}
+Rekomendasi PVMBG:
+{{ locked.recommendation or "(rekomendasi belum tersedia)" }}
+
+Tunggu informasi lanjutan dari {{ issuer }} dan PVMBG.
+
+{% include "outputs/_footer.txt.j2" %}
+{% if locked.simulated %}
+
+PERHATIAN: INI SIMULASI, BUKAN KEJADIAN NYATA.
+{% endif %}

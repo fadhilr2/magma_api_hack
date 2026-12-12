@@ -26,6 +26,7 @@ from app.db import create_tables, make_engine
 from app.dissemination.service import ReceiptService
 from app.drafting.builder import DraftBuilder
 from app.drafting.service import DraftService
+from app.drafting.verification import VerificationService
 from app.localise.area import AreaService
 from app.localise.service import VillageService
 from app.magma.client import MagmaClient
@@ -62,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.area = AreaService(engine, magma, settings)
         app.state.villages = VillageService(engine, magma)
         app.state.receipts = ReceiptService(engine, settings.public_base_url)
+        app.state.verification = VerificationService(magma)
         app.state.receipt_limiter = public_routes.RateLimiter()
 
         scheduler = AsyncIOScheduler(job_defaults={"max_instances": 1, "coalesce": True})

@@ -4,9 +4,11 @@ Reading: any logged-in role (see app/main.py). Workflow actions check the role
 per route, and again in app/workflow/service.py.
 """
 
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 
@@ -14,7 +16,8 @@ from app.auth.deps import require_role
 from app.auth.service import CurrentUser
 from app.dissemination.service import receipt_summary
 from app.drafting.builder import DraftBuilder
-from app.models import Draft, DraftEvent, DraftLog, User
+from app.drafting.outputs import render_outputs, with_links
+from app.models import Dissemination, Draft, DraftEvent, DraftLog, User
 from app.timeutil import as_utc
 
 FROZEN_STATUSES = ("approved", "sent")
@@ -111,14 +114,62 @@ def get_draft(request: Request, draft_id: int) -> dict:
     return _detail_response(request, draft_id)
 
 
+def _load_draft(db: Session, draft_id: int) -> Draft:
+    d = db.get(Draft, draft_id)
+    if d is None:
+        raise HTTPException(404, "Draft not found")
+    return d
+
+
+def draft_outputs(db: Session, d: Draft, link: Callable[[str], str]) -> tuple[dict, bool]:
+    """(outputs, frozen): the approved copy once approved, a live preview before."""
+    frozen = d.outputs_json if d.status in FROZEN_STATUSES and d.outputs_json else None
+    if frozen and "outputs" in frozen:
+        outputs, is_frozen = frozen["outputs"], True
+    else:  # still being drafted, or approved before Phase 8 (can't change, so the same text)
+        outputs, is_frozen = render_outputs(d.locked_json, d.editable_json), bool(frozen)
+    links = None
+    if d.status == "sent":
+        links = {r.village_id: link(r.code)
+                 for r in db.exec(select(Dissemination).where(Dissemination.draft_id == d.id)).all()}
+    return with_links(outputs, links), is_frozen
+
+
+@router.get("/drafts/{draft_id}/verification")
+async def draft_verification(request: Request, draft_id: int) -> dict:
+    """Live images, press releases and MAGMA links for checking the event before submitting."""
+    with Session(request.app.state.engine) as db:
+        d = _load_draft(db, draft_id)
+    return await request.app.state.verification.for_draft(d)
+
+
+@router.get("/drafts/{draft_id}/outputs")
+def get_outputs(request: Request, draft_id: int) -> dict:
+    """WhatsApp (per village, with share link), social caption and loudspeaker scripts."""
+    with Session(request.app.state.engine) as db:
+        d = _load_draft(db, draft_id)
+        outputs, frozen = draft_outputs(db, d, request.app.state.receipts.link)
+    return {"draft_id": d.id, "status": d.status, "frozen": frozen,
+            **{k: v for k, v in outputs.items() if k != "print_html"}}
+
+
+@router.get("/drafts/{draft_id}/print", response_class=HTMLResponse)
+def print_draft(request: Request, draft_id: int) -> HTMLResponse:
+    """A4 page, ready to print or save as PDF from the browser."""
+    with Session(request.app.state.engine) as db:
+        d = _load_draft(db, draft_id)
+        outputs, _ = draft_outputs(db, d, request.app.state.receipts.link)
+    return HTMLResponse(outputs["print_html"], headers={
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+        "Cache-Control": "no-store",
+    })
+
+
 @router.get("/drafts/{draft_id}/receipts")
 def draft_receipts(request: Request, draft_id: int) -> dict:
     """Per-village links and receipts of a sent draft; unconfirmed villages first."""
     with Session(request.app.state.engine) as db:
-        d = db.get(Draft, draft_id)
-        if d is None:
-            raise HTTPException(404, "Draft not found")
-        return request.app.state.receipts.receipts(db, d)
+        return request.app.state.receipts.receipts(db, _load_draft(db, draft_id))
 
 
 # --- workflow (Phase 5) --------------------------------------------------------

@@ -132,8 +132,9 @@ class DraftBuilder:
 
     # --- build ---------------------------------------------------------------
 
-    def build_locked(self, event: Event, villages: list[dict] | None = None) -> dict:
-        """Locked part from the event; ``villages`` is the village snapshot (localise.snapshot)."""
+    def build_locked(self, event: Event, villages: list[dict] | None = None, issuer: str = "BPBD") -> dict:
+        """Locked part from the event; ``villages`` is the village snapshot (localise.snapshot),
+        ``issuer`` who the messages come from (localise.area.issuer_name)."""
         p = event.payload
         flags = p.get("flags") or {}
         tz = self.tz_for(event)
@@ -176,6 +177,7 @@ class DraftBuilder:
             "attached_eruptions": [],
             "level_tasks": ref.tasks(level),
             "response_by_zone": ref.responses(level),
+            "issuer": issuer,
             "villages": [village_section(v, p.get("subject_name"), level) for v in villages or []],
             "press_releases": [],  # Phase 8
         }

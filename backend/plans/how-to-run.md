@@ -75,6 +75,16 @@ The watched volcanoes come from the saved area and apply at the next poll, witho
 
 Sending a draft (`POST /api/drafts/{id}/send`) creates one link per selected village. `GET /api/drafts/{id}/receipts` lists them with who has opened and confirmed (unconfirmed first). Open a link in a private window to see the village's view: no login, one "Diterima" button. Links start with `PUBLIC_BASE_URL` from `.env` (default `http://localhost:8000`).
 
+### Verification and channel outputs (from Phase 8)
+
+| Call | What you get |
+|---|---|
+| `GET /api/drafts/{id}/verification` | Live camera frames and seismograph images of the draft's volcano (`image_url`: open it in the browser), up to 5 PVMBG press releases, the MAGMA report links. `stale: true` on a camera frame older than 1 hour. |
+| `GET /api/drafts/{id}/outputs` | `whatsapp` (one per village: `text`, `wa_url` to open WhatsApp with the text filled in), `social` (public caption), `loudspeaker` (one script per village). Village links appear once the draft is sent. |
+| `GET /api/drafts/{id}/print` | A4 page; open it in a browser tab and print, or save as PDF. In `/docs` the response shows as HTML text: copy the request URL into a new tab instead. |
+
+Outputs follow edits until approval, then stay exactly as approved (`"frozen": true`).
+
 `.env` is read only at start-up. After changing it (e.g. `WATCHER_ENABLED`, `WATCH_VOLCANO_CODES`), stop the server and start it again.
 
 ## Tests

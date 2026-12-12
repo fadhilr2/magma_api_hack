@@ -22,6 +22,13 @@ def get_area(db: Session) -> AreaConfig | None:
     return db.get(AreaConfig, 1)
 
 
+def issuer_name(area: AreaConfig | None) -> str:
+    """Who the messages come from: "BPBD Kabupaten Magelang"; "BPBD" until the area is saved."""
+    if area is None or not area.city_name:
+        return "BPBD"
+    return f"BPBD {area.city_name.title()}"
+
+
 def watched_codes(engine: Engine, settings: Settings) -> list[str]:
     """The saved volcano codes; WATCH_VOLCANO_CODES until the area is first saved."""
     with Session(engine) as db:

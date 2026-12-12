@@ -1,0 +1,15 @@
+{# Public caption: no village data, no glossary. #}
+{% if locked.simulated %}
+[SIMULASI - BUKAN KEJADIAN NYATA]
+
+{% endif %}
+{{ locked.title }}
+{% include "outputs/_event.txt.j2" %}
+
+Informasi dari {{ issuer }}.
+
+{% include "outputs/_footer.txt.j2" %}
+{% if locked.simulated %}
+
+[SIMULASI - BUKAN KEJADIAN NYATA]
+{% endif %}

@@ -23,8 +23,10 @@ from sqlmodel import Session
 from app.auth.service import CurrentUser
 from app.dissemination.service import create_for_send, village_bodies
 from app.drafting.builder import DraftBuilder
+from app.drafting.outputs import render_outputs
 from app.hazards.volcano import VolcanoAdapter
 from app.localise import service as localise
+from app.localise.area import get_area, issuer_name
 from app.models import Draft, DraftEvent
 from app.timeutil import Clock, utcnow
 from app.watcher.detect import DetectionStore
@@ -166,6 +168,8 @@ class WorkflowService:
                 "body": self.builder.render_body(draft.locked_json, draft.editable_json),
                 # What each village's link will show (Phase 7): frozen with the approval.
                 "village_bodies": village_bodies(draft.locked_json, draft.editable_json),
+                # Channel outputs (Phase 8): WhatsApp, social, loudspeaker, print.
+                "outputs": render_outputs(draft.locked_json, draft.editable_json),
                 "frozen_at": now.isoformat(),
             }
             draft.approved_version = draft.version
@@ -216,7 +220,7 @@ class WorkflowService:
             draft = self._load(db, draft_id)
             rule = self._check("rebuild", draft, user)  # status may have changed meanwhile
             villages = localise.snapshot(db)
-            locked = self.builder.build_locked(row, villages)
+            locked = self.builder.build_locked(row, villages, issuer_name(get_area(db)))
             locked["attached_eruptions"] = draft.locked_json.get("attached_eruptions", [])
             draft.editable_json = {**draft.editable_json, "selected_village_ids": rebuilt_selection(
                 draft.locked_json, draft.editable_json, [v["id"] for v in villages])}

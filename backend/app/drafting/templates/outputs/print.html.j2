@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>{{ locked.title }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; font-size: 11pt; color: #111; margin: 0; }
+  header { border-bottom: 2px solid #111; padding-bottom: 6pt; margin-bottom: 10pt; }
+  header .issuer { font-size: 10pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  h1 { font-size: 16pt; margin: 2pt 0 0; }
+  .sim { border: 2px solid #b00; color: #b00; font-weight: 700; text-align: center; padding: 4pt; margin-bottom: 10pt; }
+  .body { white-space: pre-wrap; font-family: inherit; margin: 0; line-height: 1.35; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12pt; font-size: 10pt; }
+  th, td { border: 1px solid #555; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  footer { margin-top: 12pt; font-size: 9pt; color: #333; border-top: 1px solid #999; padding-top: 4pt; }
+  @media screen { body { max-width: 178mm; margin: 12mm auto; } }
+</style>
+</head>
+<body>
+{% if locked.simulated %}
+<div class="sim">SIMULASI - BUKAN KEJADIAN NYATA</div>
+{% endif %}
+<header>
+  <div class="issuer">{{ issuer }}</div>
+  <h1>{{ locked.title }}</h1>
+</header>
+<pre class="body">{{ body }}</pre>
+{% if villages %}
+<table>
+  <thead><tr><th>Desa/kelurahan</th><th>Kecamatan</th><th>Zona KRB G. {{ locked.subject_name }}</th><th>Kontak</th></tr></thead>
+  <tbody>
+  {% for v in villages %}
+    <tr>
+      <td>{{ v.name }}</td>
+      <td>{{ v.kecamatan or "-" }}</td>
+      <td>{% if not v.zones_available %}belum tersedia{% elif v.krb %}{{ v.krb_label }}{% else %}di luar KRB{% endif %}</td>
+      <td>{{ v.contact_label or "-" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<footer>
+  {{ issuer }} · Sumber: {{ locked.source }} · Diterbitkan: {{ locked.issued_label }}{% if locked.updated_label %} · Diperbarui: {{ locked.updated_label }}{% endif %} · Pembaruan berikutnya: {{ locked.next_update_label or "mengikuti laporan berikutnya di MAGMA Indonesia" }}<br>
+  {{ locked.disclaimer }}
+</footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{# C4: in every output. #}
+Sumber: {{ locked.source }}{% if locked.source_url %} - {{ locked.source_url }}{% endif %}
+
+Diterbitkan: {{ locked.issued_label }}
+{% if locked.updated_label %}
+Diperbarui: {{ locked.updated_label }}
+{% endif %}
+Pembaruan berikutnya: {{ locked.next_update_label or "mengikuti laporan berikutnya di MAGMA Indonesia" }}
+Kontak Pusdalops: {{ editable.pusdalops_contact or "(diisi operator)" }}
+
+{{ locked.disclaimer }}

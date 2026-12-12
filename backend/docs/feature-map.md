@@ -22,10 +22,10 @@ Not features on their own, but every feature depends on them.
 | ID | Feature | Backend modules | Console screen (tentative) | Phase | Status |
 |---|---|---|---|---|---|
 | F1 | Watcher (detect) | `watcher/`, `hazards/`, `magma/` | Inbox | 2 (volcano), 9 (landslide, earthquake) | In progress (volcano done) |
-| F2 | Verification panel | `api/` (verification endpoint), `magma/` (`volcano/visual`, `volcano/helicorder`, `press-release`) | Draft view, side panel | 8 | Not started |
+| F2 | Verification panel | `api/` (verification endpoint), `magma/` (`volcano/visual`, `volcano/helicorder`, `press-release`) | Draft view, side panel | 8 | Done |
 | F3 | Draft generator | `drafting/` (builder, templates, reference tables, glossary), `hazards/` | Draft view | 4 | Done (volcano; other hazards in Phase 9; reference tables to check against PDFs) |
 | F4 | Village localisation | `localise/`, `magma/` (`my-location`), `drafting/` (per-village sections) | Villages | 6 | Done |
-| F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue | 5 (workflow), 8 (outputs) | In progress (workflow done; outputs in Phase 8) |
+| F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue | 5 (workflow), 8 (outputs) | Done |
 | F6 | Receipt tracker | `dissemination/`, `public/`, `api/` | Receipts | 7 | Done |
 | F7 | Simulation mode | `simulation/`, `hazards/` (`replay()`) | Simulation | 2 | In progress (volcano done; other hazards in Phase 9) |
 
