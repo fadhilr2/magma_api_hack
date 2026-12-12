@@ -60,7 +60,7 @@ def demo(request: Request) -> dict:
 
 @router.post("/demo-login")
 def demo_login(request: Request, body: DemoLoginRequest, response: Response) -> dict:
-    """Log in as the seeded account of a role; ends the caller's current session, if any."""
+    """Log in as the seeded account of a role; ends the caller's current session (role switch)."""
     auth = request.app.state.auth
     if not auth.settings.demo_login:
         raise HTTPException(404, "Not Found")
