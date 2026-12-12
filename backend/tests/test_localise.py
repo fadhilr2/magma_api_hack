@@ -310,17 +310,17 @@ def test_draft_has_one_section_per_village(api):
     assert "- Desa Atas, Kec. Rajabasa (kontak: Kasi Trantib)" in part
     assert "KRB III G. Anak Krakatau: sering terlanda aliran awan panas" in part
     # Level III: each zone gets its own sentence of Andreastuti Table 1.
-    assert ("Respons yang diharapkan: Masyarakat di KRB III menghentikan aktivitas sehari-hari "
-            "dan bersiap mengungsi.") in part
-    assert ("Respons yang diharapkan: Masyarakat di KRB I meningkatkan kewaspadaan dan menghindari "
-            "lembah sungai yang berhulu di dekat puncak.") in part
+    assert ("Respons yang diharapkan: Masyarakat di KRB III tidak diizinkan beraktivitas sehari-hari "
+            "dan perlu bersiap mengungsi.") in part
+    assert ("Respons yang diharapkan: Masyarakat di KRB I perlu meningkatkan kewaspadaan dan tidak boleh "
+            "beraktivitas di sepanjang lembah sungai yang berhulu di atau dekat puncak gunung api.") in part
     assert "- Desa Kota\n  Di luar KRB G. Anak Krakatau" in part
     assert "Gerakan tanah: Tinggi | Gempa bumi: Kawasan Rawan Bencana Gempabumi Rendah | Tsunami: -" in part
     # The translation is labelled; the message doesn't claim to carry the English original.
     assert "(Respons yang diharapkan: terjemahan tim dari Andreastuti et al. (2023), Tabel 1" in part
     assert "teks asli" not in part
     assert sections["Desa Atas"]["response"]["original"] == (
-        "Communities in HZ III cease daily activities and prepare to evacuate.")
+        "Community in HZ III are not permitted to carry out daily activities and should prepare to evacuate")
     assert {g["term"] for g in d["locked"]["glossary"]} >= {"KRB III", "KRB I"}
 
 

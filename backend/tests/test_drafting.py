@@ -170,7 +170,7 @@ async def test_draft_carries_level_tasks_and_responses(sim, engine):
     assert tasks["items"] == ref.reference().level_tasks.levels[3].tasks
     assert tasks["source"]["table"].startswith("Tabel 5.6")
     resp = d.locked_json["response_by_zone"]
-    assert resp["by_zone"]["original"].startswith("Communities in HZ I increase awareness")
+    assert resp["by_zone"]["original"].startswith("Communities in HZ I should improve their awareness")
     assert "Terjemahan" in resp["by_zone"]["translation_label"]
     assert resp["overall"]["respon_masyarakat"] == "Tidak ada aktivitas di daerah rawan bencana"
     # Operator material, not part of the public message.

@@ -23,7 +23,7 @@ from tests.test_workflow import ERUPTION
 
 AREA = {"province_id": "11", "city_id": "1107", "volcano_codes": ["KRA"],
         "pusdalops_contact": "Pusdalops BPBD, 0812-0000-0000"}
-LEVEL3_KRB3 = "Masyarakat di KRB III menghentikan aktivitas sehari-hari dan bersiap mengungsi."
+LEVEL3_KRB3 = "Masyarakat di KRB III tidak diizinkan beraktivitas sehari-hari dan perlu bersiap mengungsi."
 BNPB_LEVEL3 = "Tidak ada aktivitas di daerah rawan bencana"
 
 
