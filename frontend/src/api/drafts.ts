@@ -10,11 +10,39 @@ export function useDrafts() {
   })
 }
 
+/**
+ * Drafts keep the locked shape of the phase that created them: one made before
+ * villages existed (backend Phase 6) has no `villages`. Fill the lists the
+ * console reads, so an old draft still opens.
+ */
+function normalise(d: DraftDetail): DraftDetail {
+  const locked = d.locked ?? ({} as DraftDetail['locked'])
+  const editable = d.editable ?? ({} as DraftDetail['editable'])
+  return {
+    ...d,
+    log: d.log ?? [],
+    locked: {
+      ...locked,
+      notes: locked.notes ?? [],
+      villages: locked.villages ?? [],
+      attached_eruptions: locked.attached_eruptions ?? [],
+      level_tasks: locked.level_tasks ?? null,
+    },
+    editable: {
+      pusdalops_contact: editable.pusdalops_contact ?? '',
+      notes: editable.notes ?? '',
+      village_notes: editable.village_notes ?? {},
+      selected_village_ids: editable.selected_village_ids ?? [],
+    },
+  }
+}
+
 export function useDraft(id: number) {
   return useQuery({
     queryKey: ['draft', id],
-    queryFn: () => api<DraftDetail>(`/api/drafts/${id}`),
+    queryFn: () => api<DraftDetail>(`/api/drafts/${id}`).then(normalise),
     refetchInterval: 30_000,
+    enabled: Number.isInteger(id) && id > 0,
   })
 }
 
@@ -44,7 +72,7 @@ function call(id: number, a: DraftAction): Promise<DraftDetail> {
 export function useDraftAction(id: number) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (a: DraftAction) => call(id, a),
+    mutationFn: (a: DraftAction) => call(id, a).then(normalise),
     onSuccess: (detail) => {
       qc.setQueryData(['draft', id], detail)
       qc.invalidateQueries({ queryKey: ['drafts'] })

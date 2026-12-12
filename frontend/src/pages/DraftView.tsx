@@ -27,6 +27,7 @@ export default function DraftView() {
   const draft = useDraft(id)
   const role = useMe().data!.role
 
+  if (!Number.isInteger(id) || id <= 0) return <ErrorLine>Alamat draf tidak valid: nomor draf harus berupa angka, mis. /drafts/5.</ErrorLine>
   if (draft.isPending) return <p className="text-gray-500">Memuat…</p>
   if (draft.isError) return <ErrorLine>{messageFor(draft.error)}</ErrorLine>
   // key: a new version (own save, another user, rebuild) resets the form to the server's copy

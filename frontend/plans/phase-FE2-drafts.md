@@ -65,5 +65,9 @@ In the browser only: replay an eruption → edit → submit → return → edit 
   - log: created, edit, submit, return, edit, submit, approve, send.
 - `/`, `/drafts/1` and `/simulation` serve the console.
 - **Found while testing:** the backend can return `selected_village_ids` unsorted. The form compares selections and note keys by content, so re-ticking a village isn't an unsaved change.
+- **Found by the user:** drafts made before backend Phase 6 have no `locked.villages`, so the draft page crashed and showed a blank page (drafts 1–4 in the dev DB).
+  - `useDraft` now fills missing lists (villages, notes, attached eruptions, log, editable fields) with empty defaults.
+  - Every screen sits in an error boundary, so a crash shows a red message instead of a blank page.
+  - A non-numeric id (e.g. `/drafts/{id}`) shows "Alamat draf tidak valid" (invalid draft address).
 - The browser walk-through (manual check 1–8) is for the user.
 - Carried forward: FE3 (Verifikasi, Keluaran and Penerimaan tabs on the draft view).

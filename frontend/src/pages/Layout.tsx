@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useLogout, useMe } from '../auth/session'
+import ErrorBoundary from '../components/ErrorBoundary'
 import { Button } from '../components/ui'
 
 const NAV = {
@@ -24,6 +25,7 @@ export default function Layout() {
   const me = useMe().data!
   const logout = useLogout()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
@@ -56,7 +58,9 @@ export default function Layout() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <Outlet />
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </div>
   )
