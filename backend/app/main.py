@@ -9,11 +9,13 @@ from contextlib import asynccontextmanager
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import Depends, FastAPI
 
-from app.api import errors, routes_auth, routes_events, routes_health, routes_simulation
+from app.api import errors, routes_auth, routes_drafts, routes_events, routes_health, routes_simulation
 from app.auth.deps import current_user, require_role, require_xrw
 from app.auth.service import AuthService
 from app.config import Settings, get_settings
 from app.db import create_tables, make_engine
+from app.drafting.builder import DraftBuilder
+from app.drafting.service import DraftService
 from app.magma.client import MagmaClient
 from app.simulation.service import SimulationService
 from app.watcher.jobs import Watcher, register_jobs
@@ -35,10 +37,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         auth.seed_users()
         app.state.auth = auth
         magma = MagmaClient(settings, engine)
-        watcher = Watcher(settings, magma, engine)
+        drafts = DraftService(engine, DraftBuilder(settings))
+        watcher = Watcher(settings, magma, engine, drafts=drafts)
         app.state.magma = magma
+        app.state.drafts = drafts
         app.state.watcher = watcher
-        app.state.simulation = SimulationService(watcher.adapter, engine)
+        app.state.simulation = SimulationService(watcher.adapter, engine, drafts=drafts)
 
         scheduler = AsyncIOScheduler(job_defaults={"max_instances": 1, "coalesce": True})
         app.state.scheduler = scheduler
@@ -70,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_auth.router)
     app.include_router(routes_health.router, dependencies=any_user)
     app.include_router(routes_events.router, dependencies=any_user)
+    app.include_router(routes_drafts.router, dependencies=any_user)
     app.include_router(routes_simulation.router, dependencies=operator)
     return app
 

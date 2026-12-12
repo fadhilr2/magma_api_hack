@@ -1,0 +1,49 @@
+{# Parts every message carries (C4). Templates for each draft type fill `content`. #}
+{% if locked.simulated %}
+*** SIMULASI - BUKAN KEJADIAN NYATA ***
+
+{% endif %}
+{{ locked.title }}
+
+{% block content %}{% endblock %}
+{# Eruption notices attached to this draft after it opened (any draft type). #}
+{% if locked.attached_eruptions %}
+
+Laporan erupsi berikutnya ({{ locked.attached_eruptions | length }}):
+{% for a in locked.attached_eruptions %}
+- {{ a.time_label }}{% if a.level_label %}, {{ a.level_label }}{% endif %}{% if a.source_url %} - {{ a.source_url }}{% endif %}
+
+{% if a.recommendation and a.recommendation != locked.recommendation %}
+  Rekomendasi PVMBG pada laporan ini:
+  {{ a.recommendation | indent(2) }}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{% if editable.notes %}
+Catatan BPBD:
+{{ editable.notes }}
+
+{% endif %}
+Sumber: {{ locked.source }}{% if locked.source_url %} - {{ locked.source_url }}{% endif %}
+
+Diterbitkan: {{ locked.issued_label }}
+{% if locked.updated_label %}
+Diperbarui: {{ locked.updated_label }}
+{% endif %}
+Pembaruan berikutnya: {{ locked.next_update_label or "mengikuti laporan berikutnya di MAGMA Indonesia" }}
+Kontak Pusdalops: {{ editable.pusdalops_contact or "(diisi operator)" }}
+
+{{ locked.disclaimer }}
+{% if locked.glossary %}
+
+Keterangan istilah:
+{% for g in locked.glossary %}
+- {{ g.term }}: {{ g.definition }}
+{% endfor %}
+(Sumber: {{ locked.glossary | map(attribute="source") | unique | join("; ") }})
+{% endif %}
+{% if locked.simulated %}
+
+*** SIMULASI - BUKAN KEJADIAN NYATA ***
+{% endif %}

@@ -1,0 +1,17 @@
+{% extends "_base.txt.j2" %}
+{% block content %}
+Waktu erupsi: {{ locked.event_time_label }}
+Tingkat aktivitas: {{ locked.level_label or "(label belum tersedia dari MAGMA)" }}
+{% if locked.description %}
+
+Keterangan PVMBG:
+{{ locked.description }}
+{% endif %}
+
+Rekomendasi PVMBG:
+{{ locked.recommendation or "(rekomendasi belum tersedia; lihat tautan MAGMA)" }}
+{% for n in locked.notes %}
+
+Catatan: {{ n }}
+{% endfor %}
+{% endblock %}

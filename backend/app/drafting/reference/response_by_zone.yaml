@@ -1,0 +1,57 @@
+# Expected community response per volcano level: operator material in each volcano draft.
+#
+# Two sources:
+#   andreastuti: per hazard zone (HZ I-III). The English `original` is word for word.
+#                `terjemahan` is OUR translation, not the authors' text; HZ is rendered as KRB.
+#                Anything that shows it must label it with `translation_label`.
+#   bnpb:        per level, without zones. Indonesian, word for word.
+# The "Frequency of Report" column of Andreastuti Table 1 is not used: drafts
+# follow MAGMA's report cadence (description.md §5).
+
+sources:
+  andreastuti:
+    citation: "Andreastuti SD, Paripurno ET, Subandriyo S, Syahbana DK, Prayoga AS (2023), Volcano disaster risk management during crisis: implementation of risk communication in Indonesia, Journal of Applied Volcanology 12:3"
+    table: "Table 1: Indonesian Volcano Alert Levels and Community Responses (column: Community Response)"
+    url: "https://doi.org/10.1186/s13617-023-00129-2"
+    transcribed_from: "lomba/magma_api_hack/idea/references/volcano_disaster_risk_management_in_indonesia.md"
+    translation_label: "Terjemahan tim dari Andreastuti et al. (2023), Tabel 1 (HZ = Kawasan Rawan Bencana/KRB); teks asli berbahasa Inggris disertakan."
+    checked: false
+  bnpb:
+    citation: "BNPB (2012), Pedoman Sistem Peringatan Dini Berbasis Masyarakat"
+    table: "Tabel 4.1: Level peringatan dan respon yang diharapkan"
+    transcribed_from: "lomba/magma_api_hack/idea/references/pedoman_sistem_peringatan_dini_berbasis_masyarakat.md"
+    checked: false
+
+levels:
+  1:
+    andreastuti:
+      original: "Communities in Hazard Zones (HZ) I and II conduct normal daily activities. Communities in HZ III may conduct daily activities in compliance with local regulations and Geological Agency recommendations."
+      terjemahan: "Masyarakat di KRB I dan II beraktivitas sehari-hari seperti biasa. Masyarakat di KRB III dapat beraktivitas sehari-hari dengan mematuhi peraturan setempat dan rekomendasi Badan Geologi."
+    bnpb:
+      level: "Level 1 - Normal"
+      respon_masyarakat: "Aktivitas normal"
+      keterangan: "Tidak ada ancaman bencana"
+  2:
+    andreastuti:
+      original: "Communities in HZ I and II continue normal activities while remaining alert. Communities in HZ III are advised to avoid daily activities near summit craters or active vents."
+      terjemahan: "Masyarakat di KRB I dan II tetap beraktivitas seperti biasa sambil tetap waspada. Masyarakat di KRB III disarankan tidak beraktivitas sehari-hari di dekat kawah puncak atau lubang kawah aktif."
+    bnpb:
+      level: "Level 2 - Waspada"
+      respon_masyarakat: "Aktivitas terbatas di daerah rawan bencana"
+      keterangan: "Mulai mengecek perlengkapan"
+  3:
+    andreastuti:
+      original: "Communities in HZ I increase awareness and avoid river valleys originating near the summit. Communities in HZ II prepare for evacuation and await local government orders. Communities in HZ III cease daily activities and prepare to evacuate."
+      terjemahan: "Masyarakat di KRB I meningkatkan kewaspadaan dan menghindari lembah sungai yang berhulu di dekat puncak. Masyarakat di KRB II bersiap mengungsi dan menunggu perintah pemerintah daerah. Masyarakat di KRB III menghentikan aktivitas sehari-hari dan bersiap mengungsi."
+    bnpb:
+      level: "Level 3 - Siaga"
+      respon_masyarakat: "Tidak ada aktivitas di daerah rawan bencana"
+      keterangan: "Persiapan evakuasi"
+  4:
+    andreastuti:
+      original: "Communities in HZ I, II, and III must immediately evacuate per local government orders based on Geological Agency recommendations."
+      terjemahan: "Masyarakat di KRB I, II, dan III harus segera mengungsi sesuai perintah pemerintah daerah berdasarkan rekomendasi Badan Geologi."
+    bnpb:
+      level: "Level 4 - Awas"
+      respon_masyarakat: "Evakuasi Masyarakat"
+      keterangan: "Melaksanakan evakuasi"

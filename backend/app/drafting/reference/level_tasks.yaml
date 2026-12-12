@@ -1,0 +1,47 @@
+# Pusdalops PB tasks per volcano level: the operator's checklist in each volcano draft.
+# Word for word from the source below; only Markdown bold was removed.
+# Do not edit the wording: drafts show it as sourced text.
+
+source:
+  citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
+  table: "Tabel 5.6 Tingkat Status Gunung Api dan Peran UPTD Pengendalian Bencana Daerah (Pusdalops PB) dalam Kesiapsiagaan Peringatan Dini"
+  section: "§5.5.4 Uraian Tugas Harian UPTD Pengendalian Bencana Daerah (Pusdalops PB) dalam Sistem Peringatan Erupsi Gunung Api"
+  url: "https://siapsiaga.or.id/wp-content/uploads/2024/07/Panduan-Pusdalops-PB-2023-Bali-Edisi-2.pdf"
+  transcribed_from: "lomba/magma_api_hack/idea/references/buku_panduan_personil_uptd_pbd_bpbd_provinsi_bali_edisi_kedua.md"
+  checked: false  # set true once compared with the PDF
+
+levels:
+  4:
+    term: "Awas"
+    tasks:
+      - "Diseminasi informasi peningkatan status dari Badan Geologi PVMBG (Pos pengamatan gunung api)."
+      - "Aktivasi Sirene EWS Gunung Api berdasarkan rekomendasi PVMBG (Sirene EWS G. Agung) serta sistem peringatan dini lokal (kulkul, kentongan, Toa di tempat umum)."
+      - "Koordinasi untuk pengerahan SDM dalam membantu proses evakuasi."
+      - "Menganalisis Rencana Kontijensi menjadi Rencana Operasi (Assessment untuk penetapan status darurat)."
+      - "Pengoperasian Ruang Pusat Krisis (Posko) menjadi pusat data dan informasi."
+  3:
+    term: "Siaga"
+    tasks:
+      - "Diseminasi informasi peningkatan status dari Badan Geologi PVMBG."
+      - "Penyiapan dan penetapan alat transportasi evakuasi (untuk pencadangan)."
+      - "Memantau arah angin dan sebaran abu vulkanik serta berkoordinasi dengan BMKG dan PVMBG."
+      - "Koordinasi untuk kesiapsiagaan banjir lahar dingin maupun panas (BMKG dan PVMBG)."
+      - "Koordinasi dengan BPBD Kabupaten untuk penetapan tempat pengungsian, dapur umum, dan kesiapan peralatan sistem komunikasi."
+      - "Perencanaan lokasi Posko."
+  2:
+    term: "Waspada"
+    tasks:
+      - "Diseminasi informasi peningkatan status dari Badan Geologi PVMBG."
+      - "Koordinasi dengan BPBD Kabupaten tentang pembaharuan data penduduk dan penduduk rentan di daerah rawan bencana."
+      - "Koordinasi dengan BPBD Kabupaten dan stakeholder terkait (SAR, TNI, POLRI, Forum Relawan, OPD) terkait pembaruan pendataan sumberdaya, penyiapan peralatan & sistem komunikasi, penyiapan rencana evakuasi, serta tempat pengungsian dan dapur umum."
+  1:
+    term: "Normal"
+    tasks:
+      - "Sosialisasi Peta KRB."
+      - "Memberikan pemahaman karakter bahaya tiap Gunung Api terhadap lokasi tempat tinggal dalam KRB."
+      - "Pendataan penduduk dan sumberdaya di daerah rawan bencana."
+      - "Penyusunan Rencana Kontijensi Bencana Gunung Api."
+      - "Penyiapan rencana evakuasi (jalur, lokasi, rambu-rambu evakuasi) disertai pelatihan dan simulasi."
+      - "Pelatihan-pelatihan kesiapsiagaan bencana erupsi Gunung Api."
+      - "Pembentukan dan penguatan desa tangguh bencana di sekitar KRB."
+      - "Testing Sirene Gunung Api secara rutin (sebulan sekali setiap tanggal 26)."

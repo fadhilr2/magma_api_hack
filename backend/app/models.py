@@ -104,3 +104,39 @@ class UserSession(SQLModel, table=True):
     user_id: int = Field(foreign_key="user.id", index=True)
     created_at: datetime
     expires_at: datetime
+
+
+# --- Phase 4: drafts (F3) ----------------------------------------------------
+
+
+class Draft(SQLModel, table=True):
+    """One message draft per event (eruption bursts attach to the open draft).
+
+    ``locked_json`` is filled only by the builder from MAGMA data and is never
+    writable through the API; ``editable_json`` is the operator's part.
+    """
+
+    __tablename__ = "draft"
+
+    id: int | None = Field(default=None, primary_key=True)
+    event_id: int = Field(foreign_key="event.id", index=True)  # the event that opened it
+    subject_code: str | None = Field(default=None, index=True)
+    hazard: str
+    subtype: str
+    simulated: bool = False
+    status: str = Field(default="draft", index=True)  # draft | submitted | returned | approved | sent
+    version: int = 1
+    locked_json: dict = Field(sa_column=Column(JSON, nullable=False))
+    editable_json: dict = Field(sa_column=Column(JSON, nullable=False))
+    outputs_json: dict | None = Field(default=None, sa_column=Column(JSON, nullable=True))
+    created_at: datetime
+    updated_at: datetime
+
+
+class DraftEvent(SQLModel, table=True):
+    """Events behind a draft: the one that opened it and any VEN attached later."""
+
+    __tablename__ = "draft_event"
+
+    draft_id: int = Field(foreign_key="draft.id", primary_key=True)
+    event_id: int = Field(foreign_key="event.id", primary_key=True)

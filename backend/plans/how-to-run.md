@@ -28,6 +28,10 @@ Every `/api` route except login needs a session. In `/docs`:
 
 Five wrong passwords for one username lock it for 15 minutes (429).
 
+### Drafts (from Phase 4)
+
+Every detected or replayed event becomes a draft. `POST /api/simulation` returns the `draft_id`; read it with `GET /api/drafts/{id}`: `body` is the message text, `locked` has the PVMBG fields plus the operator material (`level_tasks`, `response_by_zone`, `glossary`). An eruption for a volcano that already has an open draft attaches to it (its `version` goes up) instead of opening a new one.
+
 `.env` is read only at start-up. After changing it (e.g. `WATCHER_ENABLED`, `WATCH_VOLCANO_CODES`), stop the server and start it again.
 
 ## Tests

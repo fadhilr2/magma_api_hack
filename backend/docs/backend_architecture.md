@@ -189,7 +189,7 @@ class NormalizedEvent(BaseModel):
 | `magma_usage` | utc_day, count | Daily budget |
 | `watch_state` | key (e.g. `level:AGU`), value, updated_at | Baselines for detection |
 | `event` | id, dedupe_key (unique), hazard, kind, subtype, source_id, payload (NormalizedEvent JSON), raw_json, simulated, detected_at | Raw MAGMA data kept unchanged as proof |
-| `draft` | id, event_id, status, version, locked_json, editable_json, outputs_json, created_at, updated_at | §8 |
+| `draft` | id, event_id, subject_code, hazard, subtype, simulated, status, version, locked_json, editable_json, outputs_json, created_at, updated_at | §8 |
 | `draft_event` | draft_id, event_id | Extra VENs attached to an open draft |
 | `draft_log` | id, draft_id, user_id, action, from_status, to_status, note, at | Audit trail |
 | `dissemination` | id, draft_id, village_id, code (unique, random), sent_at, opened_at, confirmed_at, confirmer_note | One row per village per sent draft |

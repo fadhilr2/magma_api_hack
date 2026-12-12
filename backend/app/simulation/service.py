@@ -9,6 +9,7 @@ from typing import Literal
 
 from sqlalchemy.engine import Engine
 
+from app.drafting.service import DraftService
 from app.hazards.volcano import VolcanoAdapter
 from app.magma.cache import TTL_REFERENCE, TTL_VAR
 from app.models import Event
@@ -20,8 +21,10 @@ VEN_CANDIDATE_DAYS = 30
 
 
 class SimulationService:
-    def __init__(self, adapter: VolcanoAdapter, engine: Engine, clock: Clock = utcnow):
+    def __init__(self, adapter: VolcanoAdapter, engine: Engine, clock: Clock = utcnow,
+                 drafts: DraftService | None = None):
         self.adapter = adapter
+        self.drafts = drafts
         self.store = DetectionStore(engine, clock)
         self._clock = clock
 
@@ -79,5 +82,7 @@ class SimulationService:
         stamp = self._clock().strftime("%Y%m%dT%H%M%S%f")
         row = self.store.store_event(ev, dedupe_key=f"sim:{ev.dedupe_key}:{stamp}")
         assert row is not None  # the timestamped key is unique
+        if self.drafts is not None:
+            self.drafts.on_event(row)  # same pipeline as a detected event
         return row
 

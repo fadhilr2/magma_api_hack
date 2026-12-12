@@ -13,9 +13,11 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy.engine import Engine
 
 from app.config import Settings
+from app.drafting.service import DraftService
 from app.hazards.volcano import VolcanoAdapter
 from app.magma.client import MagmaClient
 from app.magma.errors import MagmaError
+from app.models import Event
 from app.timeutil import Clock, utcnow
 from app.watcher.detect import DetectionStore, job_key
 
@@ -30,8 +32,10 @@ JOB_ERUPTIONS = "poll_eruptions"
 
 
 class Watcher:
-    def __init__(self, settings: Settings, magma: MagmaClient, engine: Engine, clock: Clock = utcnow):
+    def __init__(self, settings: Settings, magma: MagmaClient, engine: Engine, clock: Clock = utcnow,
+                 drafts: DraftService | None = None):
         self.settings = settings
+        self.drafts = drafts
         self.magma = magma
         self.adapter = VolcanoAdapter(magma, clock)
         self.store = DetectionStore(engine, clock)
@@ -63,6 +67,16 @@ class Watcher:
             "note": note,
         })
 
+    def _draft(self, row: Event, errors: list[str]) -> None:
+        """Open or update the draft for a stored event. A failure keeps the event and is recorded."""
+        if self.drafts is None:
+            return
+        try:
+            self.drafts.on_event(row)
+        except Exception as exc:
+            log.exception("Drafting failed for event %s", row.id)
+            errors.append(f"draft for event {row.id} failed: {type(exc).__name__}")
+
     # --- jobs ------------------------------------------------------------
 
     async def poll_volcano_levels(self) -> int:
@@ -71,7 +85,7 @@ class Watcher:
         if self._skip_for_soft_cap(name):
             self._record(name, ok=True, skipped=True, note="soft cap reached: every other run skipped")
             return 0
-        created = 0
+        created, draft_errors = 0, []
         try:
             resp = await self.adapter.volcano_list(fresh=True)
             if resp.stale:
@@ -80,16 +94,18 @@ class Watcher:
             changes, seeded = self.store.level_changes(resp.data, self.codes)
             for row, previous in changes:
                 ev = await self.adapter.level_change_event(row, previous=previous)
-                if self.store.store_event(ev):
+                if stored := self.store.store_event(ev):
                     created += 1
                     log.info("Level change detected: %s", ev.title)
+                    self._draft(stored, draft_errors)
                 self.store.accept_level(row)
             missing = [c for c in self.codes if c not in {r.get("ga_code") for r in resp.data}]
             note = "; ".join(filter(None, [
                 f"baseline seeded for {', '.join(seeded)}" if seeded else None,
                 f"unknown codes: {', '.join(missing)}" if missing else None,
             ])) or None
-            self._record(name, ok=True, events=created, note=note)
+            self._record(name, ok=not draft_errors, events=created, note=note,
+                         error="; ".join(draft_errors) or None)
         except MagmaError as exc:
             self._record(name, ok=False, events=created, error=_describe(exc))
         except Exception as exc:  # never kill the scheduler
@@ -112,9 +128,10 @@ class Watcher:
                     seeded.append(code)
                 for item in sorted(new, key=lambda i: i.get("iso_datetime", "")):
                     ev = self.adapter.eruption_event(item)
-                    if self.store.store_event(ev):
+                    if stored := self.store.store_event(ev):
                         created += 1
                         log.info("Eruption notice detected: %s", ev.title)
+                        self._draft(stored, errors)
             except MagmaError as exc:
                 errors.append(f"{code}: {_describe(exc)}")
             except Exception as exc:

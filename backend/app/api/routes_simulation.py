@@ -8,7 +8,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field, model_validator
+from sqlmodel import Session
 
+from app.api.routes_drafts import draft_id_for_event
 from app.api.routes_events import event_out
 
 router = APIRouter(prefix="/api/simulation", tags=["simulation"])
@@ -39,4 +41,6 @@ async def run(request: Request, body: SimulationRequest) -> dict:
     row = await request.app.state.simulation.run(
         body.kind, body.code, str(body.ven_id) if body.ven_id else None
     )
-    return event_out(row)
+    with Session(request.app.state.engine) as db:
+        draft_id = draft_id_for_event(db, row.id)
+    return {**event_out(row), "draft_id": draft_id}

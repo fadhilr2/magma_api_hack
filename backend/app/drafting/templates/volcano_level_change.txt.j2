@@ -1,0 +1,13 @@
+{% extends "_base.txt.j2" %}
+{% block content %}
+{% set src = locked.recommendation_source %}
+{{ locked.event_time_label }}
+Tingkat aktivitas: {{ locked.level_label or "(label belum tersedia dari MAGMA)" }}
+
+Rekomendasi PVMBG{% if src.noticenumber %} (laporan {{ src.noticenumber }}{% if src.date %}, {{ src.date }}{% endif %}){% endif %}:
+{{ locked.recommendation or "(rekomendasi belum tersedia; lihat tautan MAGMA)" }}
+{% for n in locked.notes %}
+
+Catatan: {{ n }}
+{% endfor %}
+{% endblock %}

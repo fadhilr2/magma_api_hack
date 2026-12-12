@@ -1,0 +1,75 @@
+# Definitions shown in a separate "Keterangan istilah" block under each message
+# (Bali handbook §3.7.4: unfamiliar terms come with definitions). The block never
+# rewrites the PVMBG recommendation.
+#
+# Only terms the sources define. Definitions are word for word; Markdown bold and
+# LaTeX ("$\pm 6\text{ km}$" -> "±6 km") were turned into plain text.
+#
+# Matching: `patterns` are regular expressions, matched case-sensitively against
+# the recommendation and description. A level term is always included for the
+# draft's own level (`level`).
+
+sources:
+  bali_5_3:
+    citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
+    table: "Tabel 5.3 Tingkat Kewaspadaan Masyarakat (Status Gunung Api), kolom Penjelasan"
+  bali_5_4:
+    citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
+    table: "Tabel 5.4 Penjelasan mengenai Kawasan Rawan Bencana (KRB)"
+  bali_istilah:
+    citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
+    table: "Daftar Istilah Kunci"
+transcribed_from: "lomba/magma_api_hack/idea/references/buku_panduan_personil_uptd_pbd_bpbd_provinsi_bali_edisi_kedua.md"
+checked: false
+
+terms:
+  - term: "Level I (Normal)"
+    level: 1
+    patterns: ['\bNormal\b']
+    source: bali_5_3
+    definition: "Aktivitas Gunung Api, berdasarkan hasil pengamatan visual, kegempaan, dan gejala vulkanik lain, tidak memperlihatkan adanya kelainan."
+  - term: "Level II (Waspada)"
+    level: 2
+    patterns: ['\bWaspada\b']
+    source: bali_5_3
+    definition: "Peningkatan kegiatan berupa kelainan yang tampak secara visual atau hasil pemeriksaan kawah, kegempaan dan gejala vulkanik lainnya."
+  - term: "Level III (Siaga)"
+    level: 3
+    patterns: ['\bSiaga\b']
+    source: bali_5_3
+    definition: "Peningkatan semakin nyata hasil pengamatan visual atau pemeriksaan kawah, kegempaan dan metode lain saling mendukung. Berdasarkan analisis, perubahan kegiatan cenderung diikuti letusan."
+  - term: "Level IV (Awas)"
+    level: 4
+    patterns: ['\bAwas\b']
+    source: bali_5_3
+    definition: "Tingkatan yang menunjukkan jelas status utama, letusan awal mulai terjadi berupa abu dan asap. Berdasarkan analisis data pengamatan, segera akan diikuti letusan utama."
+
+  - term: "KRB III"
+    patterns: ['\bKRB\s*III\b', 'Kawasan Rawan Bencana\s*III\b']
+    source: bali_5_4
+    definition: "Kawasan yang sangat berpotensi terlanda awan panas, aliran lava, guguran lava, lontaran batu (pijar), dan/atau gas beracun. Kawasan ini meliputi daerah puncak dan sekitarnya hingga lereng bawah, radius ±6 km."
+  - term: "KRB II"
+    patterns: ['\bKRB\s*II\b', 'Kawasan Rawan Bencana\s*II\b']
+    source: bali_5_4
+    definition: "Kawasan yang berpotensi sedang untuk terlanda awan panas, aliran lava, guguran lava, lontaran batu (pijar), hujan abu lebat, hujan lumpur panas, gas vulkanik berbahaya, dan/atau air dengan keasaman tinggi, radius pelamparan diperkirakan mencapai 9 km dari pusat erupsi. Dibagi menjadi dua bagian: a) Kawasan rawan terhadap awan panas, aliran lava, guguran lava, dan aliran lahar. b) Kawasan rawan terhadap hujan abu (lebat) dan lontaran batu (pijar)."
+  - term: "KRB I"
+    patterns: ['\bKRB\s*I\b', 'Kawasan Rawan Bencana\s*I\b']
+    source: bali_5_4
+    definition: "Kawasan yang berpotensi terlanda lahar, tertimpa material jatuhan berupa hujan abu, dan/atau air dengan keasaman tinggi, radius pelamparan diperkirakan mencapai 12 km dari pusat erupsi. Jika erupsi makin membesar, kawasan ini rawan dilanda awan panas. Dibedakan menjadi 2 kawasan: a) Kawasan rawan terhadap lahar (sepanjang lembah dan bantaran sungai, terutama hulu dan puncak). b) Kawasan rawan terhadap lontaran batu dan hujan abu."
+
+  - term: "BPBD"
+    patterns: ['\bBPBD\b']
+    source: bali_istilah
+    definition: "Badan Penanggulangan Bencana Daerah yaitu badan pemerintah daerah yang melakukan penyelenggaraan penanggulangan bencana di daerah."
+  - term: "BNPB"
+    patterns: ['\bBNPB\b']
+    source: bali_istilah
+    definition: "Badan Nasional Penanggulangan Bencana yaitu lembaga pemerintah non departemen sesuai dengan ketentuan peraturan perundang-undangan."
+  - term: "Pusdalops PB"
+    patterns: ['\bPusdalops\b']
+    source: bali_istilah
+    definition: "Pusat Pengendalian Operasi Penanggulangan Bencana yang selanjutnya disingkat Pusdalops PB."
+  - term: "Peringatan Dini Bencana"
+    patterns: ['[Pp]eringatan [Dd]ini']
+    source: bali_istilah
+    definition: "Serangkaian kegiatan pemberian peringatan sesegera mungkin kepada masyarakat tentang kemungkinan terjadinya bencana pada suatu tempat oleh lembaga yang berwenang."
