@@ -13,14 +13,17 @@ sources:
   bali_5_3:
     citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
     table: "Tabel 5.3 Tingkat Kewaspadaan Masyarakat (Status Gunung Api), kolom Penjelasan"
+    checked: false
   bali_5_4:
     citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
     table: "Tabel 5.4 Penjelasan mengenai Kawasan Rawan Bencana (KRB)"
+    checked: false
   bali_istilah:
     citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
     table: "Daftar Istilah Kunci"
+    checked: true  # BPBD, BNPB, Pusdalops PB, Peringatan Dini Bencana compared with the PDF on 2026-12-13
+# `checked` is per source: true once its definitions were compared with the PDF.
 transcribed_from: "lomba/magma_api_hack/idea/references/buku_panduan_personil_uptd_pbd_bpbd_provinsi_bali_edisi_kedua.md"
-checked: false
 
 terms:
   - term: "Level I (Normal)"
