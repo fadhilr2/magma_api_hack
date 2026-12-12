@@ -69,5 +69,6 @@ In the browser only: replay an eruption → edit → submit → return → edit 
   - `useDraft` now fills missing lists (villages, notes, attached eruptions, log, editable fields) with empty defaults.
   - Every screen sits in an error boundary, so a crash shows a red message instead of a blank page.
   - A non-numeric id (e.g. `/drafts/{id}`) shows "Alamat draf tidak valid" (invalid draft address).
+- **Found by the user:** `level_tasks.source` is a citation object (citation, table, section, url, checked), not a string, so rendering it crashed. Typed as `RefSource` and shown as citation + table + document link ("belum dicocokkan dengan PDF", not yet checked against the PDF, while `checked` is false). Every other printed field was then checked against the 8 drafts in the dev DB: all text.
 - The browser walk-through (manual check 1–8) is for the user.
 - Carried forward: FE3 (Verifikasi, Keluaran and Penerimaan tabs on the draft view).

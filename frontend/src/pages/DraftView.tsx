@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { messageFor } from '../api/client'
 import { type DraftAction, useDraft, useDraftAction } from '../api/drafts'
-import type { DraftDetail, Editable, Role } from '../api/types'
+import type { DraftDetail, Editable, RefSource, Role } from '../api/types'
 import { useMe } from '../auth/session'
 import { StatusBadge } from '../components/draft'
 import { STATUS_LABEL, formatTime } from '../lib/format'
@@ -90,7 +90,7 @@ function Workspace({ d, role }: { d: DraftDetail; role: Role }) {
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
-                <p className="mt-2 text-xs text-gray-500">Sumber: {d.locked.level_tasks.source}</p>
+                <SourceLine source={d.locked.level_tasks.source} />
               </Fold>
             )}
             <Fold title={`Riwayat (${d.log.length})`}>
@@ -132,6 +132,26 @@ function Fold({ title, open, children }: { title: string; open?: boolean; childr
       <summary className="cursor-pointer py-1 font-medium text-gray-800">{title}</summary>
       <div className="pt-2 pb-1">{children}</div>
     </details>
+  )
+}
+
+function SourceLine({ source }: { source: RefSource | string | null | undefined }) {
+  if (!source) return null
+  if (typeof source === 'string') return <p className="mt-2 text-xs text-gray-500">Sumber: {source}</p>
+  return (
+    <p className="mt-2 text-xs text-gray-500">
+      Sumber: {source.citation}
+      {source.table && `, ${source.table}`}
+      {source.url && (
+        <>
+          {' · '}
+          <a href={source.url} target="_blank" rel="noreferrer" className="text-sky-700 underline">
+            dokumen
+          </a>
+        </>
+      )}
+      {source.checked === false && ' · belum dicocokkan dengan PDF'}
+    </p>
   )
 }
 

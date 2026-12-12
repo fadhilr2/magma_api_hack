@@ -54,6 +54,15 @@ export type VillageSection = {
   other_krb: { label: string | null; volcano_name?: string } | null
 }
 
+/** Citation of a reference table (backend/app/drafting/reference/*.yaml `source`) */
+export type RefSource = {
+  citation: string
+  table?: string
+  section?: string
+  url?: string
+  checked?: boolean
+}
+
 /** backend/app/drafting/builder.py build_locked() (fields the console uses) */
 export type Locked = {
   title: string
@@ -66,7 +75,7 @@ export type Locked = {
   next_update_label: string | null
   notes: string[]
   attached_eruptions: unknown[]
-  level_tasks: { term: string; items: string[]; source: string } | null
+  level_tasks: { term: string; items: string[]; source: RefSource } | null
   villages: VillageSection[]
 }
 
