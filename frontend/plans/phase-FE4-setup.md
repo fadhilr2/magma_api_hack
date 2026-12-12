@@ -61,5 +61,5 @@ Set up the area and 3 villages from the UI alone, then run the FE2 flow and see 
   - **Health:** watched `['MER']`, 17 recent calls, cache counts.
   - `/area`, `/villages` and `/health` serve the console.
 - **Found while building:** the watcher's job names are `poll_volcano_levels` and `poll_eruptions`; the Sistem page labels them by those names.
-- The browser steps (1–6) are for the user.
+- **Browser check by the user, 2026-12-12:** passed, including step 3 (regency warning, then deactivate).
 - The frontend phases are complete. Next: backend Phase 9 (landslide and earthquake), then Phase 10 (hardening and deploy).
