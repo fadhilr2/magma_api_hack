@@ -43,13 +43,13 @@ export function useDemo() {
   })
 }
 
-/** Demo only: log in as a role's seeded account; also the header's role switch. */
+/** Demo only: log in as a role's seeded account, without a password. */
 export function useDemoLogin() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (role: User['role']) => api<User>('/api/auth/demo-login', { method: 'POST', body: { role } }),
     onSuccess: (user) => {
-      qc.clear() // the other role's data (inbox, drafts) is not reused
+      qc.clear() // nothing from a previous session is reused
       qc.setQueryData(ME_KEY, user)
       qc.setQueryData(['demo'], { enabled: true })
     },

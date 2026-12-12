@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     # plain-HTTP hosts other than localhost.
     session_cookie_secure: bool = True
     # Demo deployments only: the login page offers one-click login as each seeded
-    # account, and the header a role switch. Anyone who can open the site gets in.
+    # account. Anyone who can open the site gets in.
     demo_login: bool = False
 
     # Watcher
