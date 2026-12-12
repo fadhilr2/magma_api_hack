@@ -6,7 +6,7 @@
 *{{ locked.title }}*
 {% include "outputs/_event.txt.j2" %}
 
-*{{ v.name }}*: {% if not v.zones_available %}zona belum tersedia{% elif v.krb %}{{ v.krb_label }} G. {{ locked.subject_name }}{% else %}di luar KRB G. {{ locked.subject_name }}{% endif %}
+*{{ v.name }}*: {% if v.zone_line is defined and v.zone_line %}{{ v.zone_line }}{% elif not v.zones_available %}zona belum tersedia{% elif v.krb %}{{ v.krb_label }} G. {{ locked.subject_name }}{% else %}di luar KRB G. {{ locked.subject_name }}{% endif %}
 
 {% if v.response %}
 Respons yang diharapkan: {{ v.response.terjemahan }}

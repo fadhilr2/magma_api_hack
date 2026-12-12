@@ -11,7 +11,9 @@ Desa/kelurahan ({{ shown | length }}):
 {% for v in shown %}
 - {{ v.name }}{% if v.kecamatan %}, Kec. {{ v.kecamatan }}{% endif %}{% if v.contact_label %} (kontak: {{ v.contact_label }}){% endif %}
 
-{% if not v.zones_available %}
+{% if v.zone_line is defined and v.zone_line %}
+  {{ v.zone_line }}
+{% elif not v.zones_available %}
   Zona belum tersedia; lihat peta KRB di MAGMA Indonesia.
 {% else %}
 {% if v.krb %}

@@ -1,0 +1,18 @@
+{% extends "_base.txt.j2" %}
+{% block content %}
+{% for f in locked.facts %}
+{{ f }}
+{% endfor %}
+{% if locked.description %}
+
+Keterangan PVMBG:
+{{ locked.description }}
+{% endif %}
+
+Rekomendasi PVMBG ({{ locked.recommendation_source.report | lower }}):
+{{ locked.recommendation or "(rekomendasi belum tersedia; lihat tautan MAGMA)" }}
+{% for n in locked.notes %}
+
+Catatan: {{ n }}
+{% endfor %}
+{% endblock %}

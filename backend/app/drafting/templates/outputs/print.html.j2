@@ -28,13 +28,13 @@
 <pre class="body">{{ body }}</pre>
 {% if villages %}
 <table>
-  <thead><tr><th>Desa/kelurahan</th><th>Kecamatan</th><th>Zona KRB G. {{ locked.subject_name }}</th><th>Kontak</th></tr></thead>
+  <thead><tr><th>Desa/kelurahan</th><th>Kecamatan</th><th>{% if locked.hazard == "volcano" %}Zona KRB G. {{ locked.subject_name }}{% else %}Zona{% endif %}</th><th>Kontak</th></tr></thead>
   <tbody>
   {% for v in villages %}
     <tr>
       <td>{{ v.name }}</td>
       <td>{{ v.kecamatan or "-" }}</td>
-      <td>{% if not v.zones_available %}belum tersedia{% elif v.krb %}{{ v.krb_label }}{% else %}di luar KRB{% endif %}</td>
+      <td>{% if v.zone_line is defined and v.zone_line %}{{ v.zone_line }}{% elif not v.zones_available %}belum tersedia{% elif v.krb %}{{ v.krb_label }}{% else %}di luar KRB{% endif %}</td>
       <td>{{ v.contact_label or "-" }}</td>
     </tr>
   {% endfor %}

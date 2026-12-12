@@ -100,7 +100,7 @@ def snapshot(db: Session) -> list[dict]:
     """Active villages as a draft stores them (zones as saved; no MAGMA call)."""
     rows = db.exec(select(Village).where(Village.active == True).order_by(Village.name, Village.id)).all()  # noqa: E712
     return [{"id": v.id, "name": v.name, "kecamatan": v.kecamatan, "contact_label": v.contact_label,
-             "zones": v.zones_json} for v in rows]
+             "lat": v.lat, "lng": v.lng, "zones": v.zones_json} for v in rows]
 
 
 class VillageService:

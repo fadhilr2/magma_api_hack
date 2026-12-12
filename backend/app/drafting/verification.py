@@ -80,8 +80,11 @@ class VerificationService:
         reports = [{"label": locked.get("title"), "url": locked.get("source_url")}]
         reports += [{"label": f"Erupsi {a.get('time_label')}", "url": a.get("source_url")}
                     for a in locked.get("attached_eruptions") or []]
-        out = {"draft_id": draft.id, "subject_code": code, "subject_name": locked.get("subject_name"),
-               "reports": [r for r in reports if r["url"]]}
+        out = {"draft_id": draft.id, "hazard": draft.hazard, "subject_code": code,
+               "subject_name": locked.get("subject_name"), "reports": [r for r in reports if r["url"]]}
+        if draft.hazard != "volcano":  # cameras, seismographs and press releases are per volcano
+            none = {"items": [], "error": None, "stale": False, "fetched_at": None}
+            return {**out, "cameras": none, "seismographs": none, "press_releases": none}
         if not code:
             empty = {"items": [], "error": "Draft has no volcano code", "stale": False, "fetched_at": None}
             return {**out, "cameras": empty, "seismographs": empty, "press_releases": empty}

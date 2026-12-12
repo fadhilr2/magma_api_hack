@@ -16,6 +16,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from app.config import Settings
 from app.drafting import reference as ref
 from app.models import Event
+from app.hazards.earthquake import distance_km
 from app.timeutil import LABEL_TZ, Clock, format_local, utcnow
 
 SOURCE = "MAGMA Indonesia, PVMBG"
@@ -29,7 +30,13 @@ NEXT_UPDATE = {1: timedelta(hours=24), 2: timedelta(hours=24), 3: timedelta(hour
 TEMPLATES = {
     ("volcano", "level_change"): "volcano_level_change.txt.j2",
     ("volcano", "eruption"): "volcano_eruption.txt.j2",
+    ("ground_movement", "landslide"): "ground_movement_landslide.txt.j2",
+    ("earthquake", "earthquake"): "earthquake.txt.j2",
 }
+# Follow-ups (Phase 9) quote one PVMBG report each and have no level or next-update time.
+REPORT_NAME = {"ground_movement": "Tanggapan gerakan tanah", "earthquake": "Kajian gempa bumi"}
+TSUNAMI_NOTE = ("Peringatan dini tsunami adalah kewenangan BMKG; ikuti informasi resmi BMKG "
+                "(www.bmkg.go.id, aplikasi InfoBMKG).")
 
 _env = Environment(
     loader=FileSystemLoader(Path(__file__).resolve().parent / "templates"),
@@ -61,16 +68,46 @@ def same_volcano(zone_name: str | None, subject_name: str | None) -> bool:
     return bool(a and b) and (a == b or a in b.split() or b in a.split())
 
 
-def village_section(village: dict, subject_name: str | None, level: int | None) -> dict:
+def _km(value: float) -> str:
+    return f"{value:.0f}" if value >= 10 else f"{value:.1f}".replace(".", ",")
+
+
+def zone_line(hazard: str, zones: dict | None, distance: float | None) -> str | None:
+    """The village's zone for a follow-up, in one line; None for volcano drafts (KRB lines instead)."""
+    if hazard == "ground_movement":
+        if zones is None:
+            return "Zona kerentanan gerakan tanah belum tersedia"
+        gm = zones.get("ground_movement") or {}
+        return f"Zona kerentanan gerakan tanah: {gm.get('level') or 'tidak tercatat'}"
+    if hazard == "earthquake":
+        parts = [f"\u00b1{_km(distance)} km dari episentrum" if distance is not None else None]
+        if zones is None:
+            parts.append("zona belum tersedia")
+        else:
+            parts.append((zones.get("earthquake") or {}).get("kelas") or "kawasan rawan gempa bumi tidak tercatat")
+            if (zones.get("tsunami") or {}).get("level"):
+                parts.append(f"zona rawan tsunami: {zones['tsunami']['level']}")
+        return "; ".join(p for p in parts if p)
+    return None
+
+
+def village_section(village: dict, subject_name: str | None, level: int | None,
+                    hazard: str = "volcano", epicentre: dict | None = None) -> dict:
     """One village's part of a draft: the zones that apply and the response for its KRB zone.
 
     The KRB counts only when it is this draft's volcano. ``volcano_advisory`` is
     modelled, not a KRB zone: it is carried with its own label and never gets a level.
+    Follow-ups get ``zone_line`` (their hazard's zone) and, for earthquakes, the
+    distance from the epicentre.
     """
     zones = village.get("zones")
     out = {k: village.get(k) for k in ("id", "name", "kecamatan", "contact_label")}
+    distance = None
+    if epicentre and village.get("lat") is not None and village.get("lng") is not None:
+        distance = round(distance_km(epicentre["lat"], epicentre["lng"], village["lat"], village["lng"]), 1)
     out.update(zones_available=zones is not None, krb=None, krb_label=None, other_krb=None,
-               response=None, volcano_advisory=None, ground_movement=None, earthquake=None, tsunami=None)
+               response=None, volcano_advisory=None, ground_movement=None, earthquake=None, tsunami=None,
+               distance_km=distance, zone_line=zone_line(hazard, zones, distance))
     if zones is None:
         return out
     krb = zones.get("krb")
@@ -103,6 +140,8 @@ class DraftBuilder:
         tz = ((raw.get("volcano") or {}).get("since") or {}).get("timezone")
         if not tz:
             tz = LABEL_TZ.get((raw.get("ven") or {}).get("time_zone") or "")
+        if not tz:  # landslide and earthquake reports
+            tz = LABEL_TZ.get(((event.payload or {}).get("flags") or {}).get("time_zone") or "")
         try:
             ZoneInfo(tz or "")
             return tz
@@ -128,13 +167,46 @@ class DraftBuilder:
                          "periksa rekomendasi di tautan MAGMA.")
         if flags.get("level_label_missing"):
             notes.append("Label tingkat aktivitas belum dapat diambil dari MAGMA.")
+        if flags.get("tsunami_potential"):
+            notes.append(TSUNAMI_NOTE)
         return notes
+
+    @staticmethod
+    def facts_for(payload: dict, villages: list[dict]) -> list[str]:
+        """Short lines about a follow-up: where, how strong, how far. MAGMA's own values only."""
+        flags = payload.get("flags") or {}
+        hazard = payload.get("hazard")
+        facts = []
+        if hazard == "ground_movement":
+            facts.append(f"Waktu laporan: {payload.get('local_time_label')}")
+            if flags.get("place"):
+                facts.append(f"Lokasi: {flags['place']}")
+            for k in flags.get("susceptibility") or []:
+                if isinstance(k, str) and k.strip():
+                    facts.append(f"Tingkat kerentanan: {k.strip()}")
+        elif hazard == "earthquake":
+            facts.append(f"Waktu gempa: {payload.get('local_time_label')}")
+            size = [flags.get("magnitude_label"),
+                    f"kedalaman {_km(float(flags['depth_km']))} km" if flags.get("depth_km") is not None else None]
+            if any(size):
+                facts.append("Kekuatan: " + ", ".join(p for p in size if p))
+            if flags.get("nearest_city"):
+                facts.append(f"Lokasi episentrum: {flags['nearest_city']}")
+            if flags.get("intensity"):
+                facts.append(f"Intensitas: {flags['intensity']}")
+            near = [v for v in villages if v.get("distance_km") is not None]
+            if near:
+                v = min(near, key=lambda x: x["distance_km"])
+                facts.append(f"Desa terdekat: {v['name']}, \u00b1{_km(v['distance_km'])} km dari episentrum")
+        return facts
 
     # --- build ---------------------------------------------------------------
 
-    def build_locked(self, event: Event, villages: list[dict] | None = None, issuer: str = "BPBD") -> dict:
+    def build_locked(self, event: Event, villages: list[dict] | None = None, issuer: str = "BPBD",
+                     eq_radius_km: float | None = None) -> dict:
         """Locked part from the event; ``villages`` is the village snapshot (localise.snapshot),
-        ``issuer`` who the messages come from (localise.area.issuer_name)."""
+        ``issuer`` who the messages come from (localise.area.issuer_name), ``eq_radius_km``
+        the area's earthquake radius (a note when no village is inside it)."""
         p = event.payload
         flags = p.get("flags") or {}
         tz = self.tz_for(event)
@@ -145,8 +217,18 @@ class DraftBuilder:
         if p["subtype"] == "level_change":
             rec_source = {"report": "VAR", "noticenumber": flags.get("var_noticenumber"),
                           "date": flags.get("var_date")}
-        else:
+        elif p["hazard"] == "volcano":
             rec_source = {"report": "VEN", "id": p.get("source_id")}
+        else:
+            rec_source = {"report": REPORT_NAME.get(p["hazard"], "Laporan PVMBG"), "id": p.get("source_id")}
+        epicentre = p.get("location") if p["hazard"] == "earthquake" else None
+        sections = [village_section(v, p.get("subject_name"), level, p["hazard"], epicentre)
+                    for v in villages or []]
+        notes = self.notes_for(p)
+        if epicentre and eq_radius_km:
+            near = [v["distance_km"] for v in sections if v.get("distance_km") is not None]
+            if near and min(near) > eq_radius_km:
+                notes.append(f"Episentrum berjarak lebih dari {_km(eq_radius_km)} km dari semua desa terdaftar.")
 
         locked = {
             "hazard": p["hazard"],
@@ -173,12 +255,13 @@ class DraftBuilder:
             "next_update_label": format_local(next_at, tz) if next_at else None,
             "disclaimer": DISCLAIMER,
             "simulated": bool(event.simulated),
-            "notes": self.notes_for(p),
+            "notes": notes,
+            "facts": self.facts_for(p, sections),
             "attached_eruptions": [],
             "level_tasks": ref.tasks(level),
             "response_by_zone": ref.responses(level),
             "issuer": issuer,
-            "villages": [village_section(v, p.get("subject_name"), level) for v in villages or []],
+            "villages": sections,
             "press_releases": [],  # Phase 8
         }
         locked["glossary"] = glossary_for_locked(locked)

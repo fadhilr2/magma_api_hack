@@ -42,6 +42,10 @@ class NormalizedEvent(BaseModel):
         return self.model_dump(mode="json", exclude={"raw"})
 
 
+class NoRecommendation(ValueError):
+    """A landslide report or earthquake study without a recommendation yet: no draft."""
+
+
 class HazardAdapter(Protocol):
     hazard: Hazard
 

@@ -274,5 +274,6 @@ def test_register_jobs_adds_both_polls(watcher):
     scheduler = AsyncIOScheduler()
     register_jobs(scheduler, watcher)
     jobs = {j.id: j for j in scheduler.get_jobs()}
-    assert set(jobs) == {JOB_LEVELS, JOB_ERUPTIONS}
-    assert all(j.trigger.interval.total_seconds() == 120 for j in jobs.values())
+    intervals = {k: j.trigger.interval.total_seconds() for k, j in jobs.items()}
+    assert intervals == {JOB_LEVELS: 120, JOB_ERUPTIONS: 120, "poll_highlights": 300,
+                         "sweep_ground_movement": 1800, "sweep_earthquakes": 1800, "recheck_pending": 900}

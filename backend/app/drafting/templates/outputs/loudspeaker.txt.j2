@@ -10,9 +10,13 @@
 PERHATIAN: INI SIMULASI, BUKAN KEJADIAN NYATA.
 
 {% endif %}
+{% if locked.hazard != "volcano" %}
+Di sini {{ issuer }}. Berdasarkan {{ locked.recommendation_source.report | lower }} PVMBG, "{{ locked.title }}", disampaikan kepada masyarakat di sekitar {{ v.name }}{% if v.zone_line is defined and v.zone_line %} ({{ v.zone_line | lower }}){% endif %} untuk mengikuti rekomendasi PVMBG di bawah ini.
+{% else %}
 Di sini {{ issuer }}. Berdasarkan kondisi {% if locked.subtype == "eruption" %}erupsi Gunung {{ locked.subject_name }} pada {{ locked.event_time_label }}{% else %}aktivitas Gunung {{ locked.subject_name }} menurut laporan PVMBG{% endif %}, maka disampaikan kepada masyarakat bahwa situasi gunung api Gunung {{ locked.subject_name }} ditetapkan pada status {{ locked.level_label or "(status belum tersedia dari MAGMA)" }}.
 
 Untuk masyarakat di sekitar {{ v.name }}{% if v.krb %}, yang berada di {{ v.krb_label }} Gunung {{ locked.subject_name }}{% endif %}, dihimbau: {{ response or "mengikuti rekomendasi PVMBG di bawah ini" }}{{ "." if response and not response.endswith(".") else "" }}
+{% endif %}
 
 {% if village_note %}
 Pesan BPBD untuk {{ v.name }}: {{ village_note }}

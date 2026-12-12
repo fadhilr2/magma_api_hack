@@ -24,6 +24,7 @@ from app.auth.service import CurrentUser
 from app.dissemination.service import create_for_send, village_bodies
 from app.drafting.builder import DraftBuilder
 from app.drafting.outputs import render_outputs
+from app.hazards.registry import Adapters
 from app.hazards.volcano import VolcanoAdapter
 from app.localise import service as localise
 from app.localise.area import get_area, issuer_name
@@ -91,7 +92,7 @@ class Invalid(WorkflowError):
 
 
 class WorkflowService:
-    def __init__(self, engine: Engine, builder: DraftBuilder, adapter: VolcanoAdapter,
+    def __init__(self, engine: Engine, builder: DraftBuilder, adapter: "VolcanoAdapter | Adapters",
                  store: DetectionStore, clock: Clock = utcnow):
         self.engine = engine
         self.builder = builder
@@ -220,7 +221,8 @@ class WorkflowService:
             draft = self._load(db, draft_id)
             rule = self._check("rebuild", draft, user)  # status may have changed meanwhile
             villages = localise.snapshot(db)
-            locked = self.builder.build_locked(row, villages, issuer_name(get_area(db)))
+            area = get_area(db)
+            locked = self.builder.build_locked(row, villages, issuer_name(area), area.eq_radius_km if area else None)
             locked["attached_eruptions"] = draft.locked_json.get("attached_eruptions", [])
             draft.editable_json = {**draft.editable_json, "selected_village_ids": rebuilt_selection(
                 draft.locked_json, draft.editable_json, [v["id"] for v in villages])}

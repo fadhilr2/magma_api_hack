@@ -3,27 +3,40 @@
 Replayed events are always ``simulated=True`` and get a unique ``sim:`` dedupe
 key, so the same record can be replayed many times. From Phase 4 every output
 of a simulated event is labelled "SIMULASI".
+
+Landslide and earthquake candidates (Phase 9) are listed without the watcher's
+filters, so a demo works anywhere: landslides from the area's regency, or all
+of Indonesia with ``scope=all``; earthquakes with their distance to the nearest
+active village.
 """
 
 from typing import Literal
 
 from sqlalchemy.engine import Engine
+from sqlmodel import Session, select
 
 from app.drafting.service import DraftService
+from app.hazards.earthquake import nearest
+from app.hazards.ground_movement import place_of
+from app.hazards.registry import Adapters
 from app.hazards.volcano import VolcanoAdapter
+from app.localise.area import get_area
 from app.magma.cache import TTL_REFERENCE, TTL_VAR
-from app.models import Event
+from app.models import Event, Village
 from app.timeutil import Clock, utcnow
 from app.watcher.detect import DetectionStore
 
-Kind = Literal["level_change", "eruption"]
+Kind = Literal["level_change", "eruption", "landslide", "earthquake"]
 VEN_CANDIDATE_DAYS = 30
+FOLLOW_UP_CANDIDATE_DAYS = 60
 
 
 class SimulationService:
-    def __init__(self, adapter: VolcanoAdapter, engine: Engine, clock: Clock = utcnow,
+    def __init__(self, adapter: VolcanoAdapter | Adapters, engine: Engine, clock: Clock = utcnow,
                  drafts: DraftService | None = None):
-        self.adapter = adapter
+        self.adapters = adapter if isinstance(adapter, Adapters) else Adapters(adapter.magma, clock, adapter)
+        self.adapter = self.adapters.volcano
+        self.engine = engine
         self.drafts = drafts
         self.store = DetectionStore(engine, clock)
         self._clock = clock
@@ -75,8 +88,44 @@ class SimulationService:
                 })
         return out
 
-    async def run(self, kind: Kind, code: str, ven_id: str | None = None) -> Event:
-        ev = await self.adapter.replay(kind, code, ven_id)
+    async def ground_movement_candidates(self, scope: Literal["area", "all"] = "area") -> list[dict]:
+        """Landslide reports of the last 60 days (one page), newest first."""
+        with Session(self.engine) as db:
+            area = get_area(db)
+        params = {}
+        if scope == "area" and area is not None and area.city_id:
+            params = {"province_id": area.province_id, "city_id": area.city_id}
+        items = await self.adapters.ground_movement.recent(days=FOLLOW_UP_CANDIDATE_DAYS, max_pages=1,
+                                                           ttl=TTL_VAR, priority=True, **params)
+        return [{"kind": "landslide", "source_id": i["id"], "label": " ".join((i.get("judul") or "").split()),
+                 "place": place_of(i), "occurred": i.get("local_datetime"), "time_zone": i.get("time_zone"),
+                 "in_area": bool(params)} for i in items if i.get("id")]
+
+    async def earthquake_candidates(self) -> list[dict]:
+        """Earthquake studies of the last 60 days (one page), with the nearest active village."""
+        with Session(self.engine) as db:
+            area = get_area(db)
+            villages = [{"name": v.name, "lat": v.lat, "lng": v.lng}
+                        for v in db.exec(select(Village).where(Village.active == True)).all()]  # noqa: E712
+        radius = area.eq_radius_km if area else None
+        items = await self.adapters.earthquake.recent(days=FOLLOW_UP_CANDIDATE_DAYS, max_pages=1,
+                                                      ttl=TTL_VAR, priority=True)
+        out = []
+        for i in items:
+            if not i.get("id"):
+                continue
+            v, km = nearest(i, villages)
+            out.append({"kind": "earthquake", "source_id": i["id"], "label": (i.get("judul") or "").strip(),
+                        "magnitude": i.get("magnitude"), "depth_km": i.get("kedalaman"),
+                        "place": i.get("kota_terdekat"), "occurred": i.get("local_datetime"),
+                        "time_zone": i.get("time_zone"), "tsunami_potential": bool(i.get("berpotensi_tsunami")),
+                        "nearest_village": v["name"] if v else None,
+                        "distance_km": round(km, 1) if km is not None else None,
+                        "in_radius": km is not None and radius is not None and km <= radius})
+        return out
+
+    async def run(self, kind: Kind, code: str | None = None, source_id: str | None = None) -> Event:
+        ev = await self.adapters.replay(kind, code, source_id)
         ev.simulated = True
         ev.title = f"SIMULASI: {ev.title}"
         stamp = self._clock().strftime("%Y%m%dT%H%M%S%f")

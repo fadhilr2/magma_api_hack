@@ -59,6 +59,9 @@ export type VillageSection = {
   contact_label: string | null
   zones_available: boolean
   krb_label: string | null
+  /** Follow-ups (landslide, earthquake): the village's zone for that hazard, in one line */
+  zone_line?: string | null
+  distance_km?: number | null
   other_krb: { label: string | null; volcano_name?: string } | null
 }
 
@@ -123,10 +126,30 @@ export type DraftDetail = DraftSummary & {
   log: LogEntry[]
 }
 
+export type Hazard = 'volcano' | 'ground_movement' | 'earthquake'
+
 /** backend/app/simulation/service.py candidates() */
 export type Candidate =
   | { kind: 'level_change'; code: string; name: string; level: number | null; level_label: string | null; since: string | null; label: string }
   | { kind: 'eruption'; code: string; name: string | null; ven_id: string; level_label: string | null; occurred: string; label: string }
+
+/** backend/app/simulation/service.py ground_movement_candidates() / earthquake_candidates() */
+export type FollowUpCandidate =
+  | { kind: 'landslide'; source_id: string; label: string; place: string | null; occurred: string | null; time_zone: string | null; in_area: boolean }
+  | {
+      kind: 'earthquake'
+      source_id: string
+      label: string
+      magnitude: number | null
+      depth_km: number | null
+      place: string | null
+      occurred: string | null
+      time_zone: string | null
+      tsunami_potential: boolean
+      nearest_village: string | null
+      distance_km: number | null
+      in_radius: boolean
+    }
 
 /** backend/app/localise/area.py AreaService.volcanoes() */
 export type Volcano = { code: string; name: string; level: number | null }
@@ -183,6 +206,7 @@ export type Section<T> = { items: T[]; error: string | null; stale: boolean; fet
 /** backend/app/drafting/verification.py VerificationService.for_draft() */
 export type Verification = {
   draft_id: number
+  hazard: Hazard
   subject_code: string | null
   subject_name: string | null
   reports: { label: string | null; url: string }[]

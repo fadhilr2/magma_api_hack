@@ -59,8 +59,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.magma = magma
         app.state.drafts = drafts
         app.state.watcher = watcher
-        app.state.simulation = SimulationService(watcher.adapter, engine, drafts=drafts)
-        app.state.workflow = WorkflowService(engine, builder, watcher.adapter, watcher.store)
+        app.state.simulation = SimulationService(watcher.adapters, engine, drafts=drafts)
+        app.state.workflow = WorkflowService(engine, builder, watcher.adapters, watcher.store)
         app.state.area = AreaService(engine, magma, settings)
         app.state.villages = VillageService(engine, magma)
         app.state.receipts = ReceiptService(engine, settings.public_base_url)

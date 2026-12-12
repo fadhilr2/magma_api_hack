@@ -150,7 +150,7 @@ The backend serves `frontend/dist` whenever it exists (`FRONTEND_DIST` overrides
 Everything runs from the console now (FE1–FE4). Order for a fresh database, as operator:
 1. **Wilayah:** province, regency, watched volcano(es), Pusdalops contact.
 2. **Desa:** add each village post with coordinates; zones are fetched from MAGMA.
-3. **Simulasi** (or wait for the watcher) → a draft → submit → as koordinator approve → send → **Penerimaan**.
+3. **Simulasi** (or wait for the watcher) → a draft → submit → as koordinator approve → send → **Penerimaan**. The Simulasi page has three tabs: Gunung api, Gerakan tanah (tick "Seluruh Indonesia" when the regency has no recent report) and Gempa bumi (each study shows its distance to the nearest active village).
 4. **Sistem:** MAGMA token, daily quota, watcher jobs, recent MAGMA calls.
 
 ## Help

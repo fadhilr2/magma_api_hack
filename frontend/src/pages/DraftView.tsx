@@ -429,7 +429,7 @@ function OperatorForm({
                     <span className="font-medium text-gray-900">{v.name}</span>
                     {v.kecamatan && <span className="text-gray-500">, Kec. {v.kecamatan}</span>}
                     <span className="block text-xs text-gray-500">
-                      {!v.zones_available ? 'Zona belum tersedia' : v.krb_label ?? 'Di luar KRB gunung ini'}
+                      {v.zone_line ?? (!v.zones_available ? 'Zona belum tersedia' : v.krb_label ?? 'Di luar KRB gunung ini')}
                       {v.contact_label && ` · ${v.contact_label}`}
                     </span>
                   </span>
