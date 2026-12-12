@@ -6,6 +6,7 @@ never reworded (C3). Attribution, issue time, next update and disclaimer are
 always present (C4); SIMULASI is added whenever the event is simulated.
 """
 
+import re
 from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -40,8 +41,53 @@ _env = Environment(
 )
 
 
-def default_editable() -> dict:
-    return {"pusdalops_contact": "", "notes": "", "village_notes": {}, "selected_village_ids": []}
+def default_editable(pusdalops_contact: str = "", village_ids: list[int] | None = None) -> dict:
+    """Operator part of a new draft: the area's contact and every village selected."""
+    return {"pusdalops_contact": pusdalops_contact, "notes": "", "village_notes": {},
+            "selected_village_ids": list(village_ids or [])}
+
+
+KRB_LABEL = {1: "KRB I", 2: "KRB II", 3: "KRB III"}
+_VOLCANO_PREFIX = re.compile(r"^(G\.|GUNUNG)\s*", re.IGNORECASE)
+
+
+def _volcano_key(name: str | None) -> str:
+    return " ".join(_VOLCANO_PREFIX.sub("", (name or "").strip()).upper().split())
+
+
+def same_volcano(zone_name: str | None, subject_name: str | None) -> bool:
+    """my-location's ``namobj`` ("MERAPI") against the draft's volcano ("Merapi")."""
+    a, b = _volcano_key(zone_name), _volcano_key(subject_name)
+    return bool(a and b) and (a == b or a in b.split() or b in a.split())
+
+
+def village_section(village: dict, subject_name: str | None, level: int | None) -> dict:
+    """One village's part of a draft: the zones that apply and the response for its KRB zone.
+
+    The KRB counts only when it is this draft's volcano. ``volcano_advisory`` is
+    modelled, not a KRB zone: it is carried with its own label and never gets a level.
+    """
+    zones = village.get("zones")
+    out = {k: village.get(k) for k in ("id", "name", "kecamatan", "contact_label")}
+    out.update(zones_available=zones is not None, krb=None, krb_label=None, other_krb=None,
+               response=None, volcano_advisory=None, ground_movement=None, earthquake=None, tsunami=None)
+    if zones is None:
+        return out
+    krb = zones.get("krb")
+    if krb and same_volcano(krb.get("volcano_name"), subject_name):
+        out.update(krb=krb, krb_label=KRB_LABEL.get(krb["level"]), response=ref.response_for(level, krb["level"]))
+    elif krb:
+        out["other_krb"] = {**krb, "label": KRB_LABEL.get(krb["level"])}
+    for k in ("volcano_advisory", "ground_movement", "earthquake", "tsunami"):
+        out[k] = zones.get(k)
+    return out
+
+
+def _glossary(locked: dict) -> list[dict]:
+    texts = [locked.get("recommendation"), locked.get("description"),
+             *(a.get("recommendation") for a in locked.get("attached_eruptions") or []),
+             *(v.get("krb_label") for v in locked.get("villages") or [])]
+    return ref.glossary_for(texts, locked.get("level"))
 
 
 class DraftBuilder:
@@ -86,7 +132,8 @@ class DraftBuilder:
 
     # --- build ---------------------------------------------------------------
 
-    def build_locked(self, event: Event) -> dict:
+    def build_locked(self, event: Event, villages: list[dict] | None = None) -> dict:
+        """Locked part from the event; ``villages`` is the village snapshot (localise.snapshot)."""
         p = event.payload
         flags = p.get("flags") or {}
         tz = self.tz_for(event)
@@ -100,7 +147,7 @@ class DraftBuilder:
         else:
             rec_source = {"report": "VEN", "id": p.get("source_id")}
 
-        return {
+        locked = {
             "hazard": p["hazard"],
             "kind": p["kind"],
             "subtype": p["subtype"],
@@ -129,9 +176,11 @@ class DraftBuilder:
             "attached_eruptions": [],
             "level_tasks": ref.tasks(level),
             "response_by_zone": ref.responses(level),
-            "glossary": ref.glossary_for([p.get("recommendation"), p.get("description")], level),
+            "villages": [village_section(v, p.get("subject_name"), level) for v in villages or []],
             "press_releases": [],  # Phase 8
         }
+        locked["glossary"] = _glossary(locked)
+        return locked
 
     def attach(self, locked: dict, event: Event) -> dict:
         """Record a further VEN on an open draft; returns the new locked part."""
@@ -150,9 +199,7 @@ class DraftBuilder:
         out["attached_eruptions"] = [*locked.get("attached_eruptions", []), entry]
         out["updated_at"] = now.isoformat()
         out["updated_label"] = format_local(now, tz)
-        texts = [locked.get("recommendation"), locked.get("description"),
-                 *(a.get("recommendation") for a in out["attached_eruptions"])]
-        out["glossary"] = ref.glossary_for(texts, locked.get("level"))
+        out["glossary"] = _glossary(out)
         level = self.level_of(p) or locked.get("level")
         if level in NEXT_UPDATE:
             next_at = now + NEXT_UPDATE[level]

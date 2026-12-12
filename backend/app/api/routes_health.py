@@ -36,7 +36,7 @@ def health(request: Request) -> dict:
         "watcher": {
             "enabled": settings.watcher_enabled,
             "running": bool(scheduler and scheduler.running),
-            "watched_codes": settings.watch_volcano_codes,
+            "watched_codes": request.app.state.watcher.codes,
             "jobs": request.app.state.watcher.job_states(),
         },
         "magma": {

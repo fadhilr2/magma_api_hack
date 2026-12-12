@@ -166,3 +166,48 @@ class DraftLog(SQLModel, table=True):
     version: int  # draft version after the action
     note: str | None = None
     at: datetime
+
+
+# --- Phase 6: area setup (B5) and villages (F4) -------------------------------
+
+
+class AreaConfig(SQLModel, table=True):
+    """One row (id=1): the deployment's regency and watched volcano(es).
+
+    Until the operator saves it, the watcher falls back to WATCH_VOLCANO_CODES.
+    """
+
+    __tablename__ = "area_config"
+
+    id: int = Field(default=1, primary_key=True)
+    province_id: str | None = None
+    province_name: str | None = None
+    city_id: str | None = None
+    city_name: str | None = None
+    volcano_codes: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    eq_radius_km: float = 50.0  # used by the earthquake sweep (Phase 9)
+    pusdalops_contact: str = ""  # default for each new draft's contact line
+    updated_at: datetime
+    updated_by: int | None = Field(default=None, foreign_key="user.id")
+
+
+class Village(SQLModel, table=True):
+    """A village post. Hazard zones come from MAGMA's ``my-location`` when it is saved.
+
+    Never deleted (receipts in Phase 7 point at it): ``active`` is set false instead.
+    """
+
+    __tablename__ = "village"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+    kecamatan: str = ""
+    lat: float
+    lng: float
+    contact_label: str = ""  # e.g. "Kasi Trantib"; no phone numbers needed
+    zones_json: dict | None = Field(default=None, sa_column=Column(JSON, nullable=True))  # parsed
+    zones_fetched_at: datetime | None = None
+    zones_error: str | None = None  # last lookup failure; cleared on success
+    active: bool = Field(default=True, index=True)
+    created_at: datetime
+    updated_at: datetime

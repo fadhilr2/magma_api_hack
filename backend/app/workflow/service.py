@@ -22,12 +22,29 @@ from sqlmodel import Session
 from app.auth.service import CurrentUser
 from app.drafting.builder import DraftBuilder
 from app.hazards.volcano import VolcanoAdapter
+from app.localise import service as localise
 from app.models import Draft, DraftEvent
 from app.timeutil import Clock, utcnow
 from app.watcher.detect import DetectionStore
 from app.workflow.log import add_log
 
 EDITABLE_FIELDS = ("pusdalops_contact", "notes", "village_notes", "selected_village_ids")
+
+
+def rebuilt_selection(old_locked: dict, old_editable: dict, new_ids: list[int]) -> list[int]:
+    """Selected villages after a rebuild: the operator's choice kept, villages added since selected."""
+    before = {v["id"] for v in old_locked.get("villages") or []}
+    chosen = set(old_editable.get("selected_village_ids") or [])
+    return [i for i in new_ids if i in chosen or i not in before]
+
+
+def check_village_changes(locked: dict, changes: dict) -> None:
+    """Selected villages and village notes must name villages in this draft."""
+    known = {v["id"] for v in locked.get("villages") or []}
+    unknown = set(changes.get("selected_village_ids") or []) - known
+    unknown |= {k for k in changes.get("village_notes") or {} if not (k.isdigit() and int(k) in known)}
+    if unknown:
+        raise Invalid(f"Villages not in this draft: {', '.join(sorted(map(str, unknown)))}")
 
 
 @dataclass(frozen=True)
@@ -125,6 +142,7 @@ class WorkflowService:
             draft = self._load(db, draft_id)
             rule = self._check("edit", draft, user)
             self._check_version(draft, version, "edit")
+            check_village_changes(draft.locked_json, changes)
             draft.editable_json = {**draft.editable_json, **changes}
             draft.version += 1
             return self._finish(db, draft, "edit", user, rule, note=", ".join(sorted(changes)) or None)
@@ -192,8 +210,11 @@ class WorkflowService:
         with Session(self.engine) as db:
             draft = self._load(db, draft_id)
             rule = self._check("rebuild", draft, user)  # status may have changed meanwhile
-            locked = self.builder.build_locked(row)
+            villages = localise.snapshot(db)
+            locked = self.builder.build_locked(row, villages)
             locked["attached_eruptions"] = draft.locked_json.get("attached_eruptions", [])
+            draft.editable_json = {**draft.editable_json, "selected_village_ids": rebuilt_selection(
+                draft.locked_json, draft.editable_json, [v["id"] for v in villages])}
             draft.locked_json = locked
             draft.version += 1
             draft.outputs_json = None

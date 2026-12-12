@@ -15,6 +15,7 @@ from pydantic import BaseModel, field_validator
 
 REFERENCE_DIR = Path(__file__).resolve().parent / "reference"
 LEVELS = (1, 2, 3, 4)
+KRB_ZONES = (1, 2, 3)
 _ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4}
 _LEVEL_RE = re.compile(r"\bLevel\s+(IV|III|II|I|[1-4])\b", re.IGNORECASE)
 
@@ -35,9 +36,25 @@ class LevelTasks(BaseModel):
         return v
 
 
+class _ZoneText(BaseModel):
+    original: str
+    terjemahan: str
+
+
 class _Andreastuti(BaseModel):
     original: str
     terjemahan: str
+    by_krb: dict[int, _ZoneText]
+
+    @field_validator("by_krb")
+    @classmethod
+    def _quotes_the_full_text(cls, v, info):
+        assert set(v) == set(KRB_ZONES), "by_krb needs KRB 1-3"
+        for zone, t in v.items():
+            # Word for word: each zone's text is a part of the level's full text.
+            assert t.original in info.data.get("original", ""), f"KRB {zone}: original not in full text"
+            assert t.terjemahan in info.data.get("terjemahan", ""), f"KRB {zone}: terjemahan not in full text"
+        return v
 
 
 class _Bnpb(BaseModel):
@@ -134,10 +151,21 @@ def responses(level: int | None) -> dict | None:
             "terjemahan": entry.andreastuti.terjemahan,
             "original": entry.andreastuti.original,
             "translation_label": a["translation_label"],
-            "source": {k: v for k, v in a.items() if k != "translation_label"},
+            "source": {k: v for k, v in a.items() if k not in ("translation_label", "message_label")},
         },
         "overall": {**entry.bnpb.model_dump(), "source": b},
     }
+
+
+def response_for(level: int | None, krb: int | None) -> dict | None:
+    """Expected response for one KRB zone at a level (Andreastuti Table 1), labelled as our translation."""
+    if level not in LEVELS or krb not in KRB_ZONES:
+        return None
+    ref = reference().response_by_zone
+    t = ref.levels[level].andreastuti.by_krb[krb]
+    src = ref.sources["andreastuti"]
+    return {"terjemahan": t.terjemahan, "original": t.original,
+            "translation_label": src["translation_label"], "message_label": src["message_label"]}
 
 
 def glossary_for(texts: list[str | None], level: int | None) -> list[dict]:

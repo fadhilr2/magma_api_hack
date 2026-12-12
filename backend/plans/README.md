@@ -53,3 +53,4 @@ Test counts, manual-check outcome, what is carried forward.
 | 3 | [phase-03-auth.md](phase-03-auth.md) | Done |
 | 4 | [phase-04-draft-generator.md](phase-04-draft-generator.md) | Done |
 | 5 | [phase-05-workflow.md](phase-05-workflow.md) | Done |
+| 6 | [phase-06-area-villages.md](phase-06-area-villages.md) | Done |

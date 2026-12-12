@@ -45,6 +45,21 @@ Every detected or replayed event becomes a draft. `POST /api/simulation` returns
 
 Every POST/PATCH needs `x-requested-with`. Switch account by calling login again. A stale `version` gets 409: read the draft again. `GET /api/drafts/{id}` shows the `log`; once approved, `body` is the frozen message.
 
+### Area and villages (from Phase 6)
+
+| Step | Who | Call |
+|---|---|---|
+| Pick IDs | any | `GET /api/ref/provinces`, `GET /api/ref/provinces/{id}/cities`, `GET /api/ref/volcanoes` |
+| Save the area | operator | `PUT /api/config/area` with `{"province_id": "33", "city_id": "3308", "volcano_codes": ["MER"], "pusdalops_contact": "..."}` |
+| Add a village | operator | `POST /api/villages` with `{"name": "...", "kecamatan": "...", "lat": -7.56, "lng": 110.41, "contact_label": "Kasi Trantib"}` |
+| Edit / move | operator | `PUT /api/villages/{id}` (zones are fetched again when lat/lng change) |
+| Retry the zone lookup | operator | `POST /api/villages/{id}/refresh-zones` |
+| Remove | operator | `DELETE /api/villages/{id}` (deactivates; new drafts leave it out) |
+
+The zone lookup (`my-location`) is public: no token and no budget. Every new draft gets a section per active village, all selected. Deselect with `PATCH /api/drafts/{id}` and `"selected_village_ids"`, or add `"village_notes": {"<village id>": "..."}`. Villages added later reach a draft through `rebuild`.
+
+The watched volcanoes come from the saved area and apply at the next poll, without a restart. `WATCH_VOLCANO_CODES` is used only until the area is first saved.
+
 `.env` is read only at start-up. After changing it (e.g. `WATCHER_ENABLED`, `WATCH_VOLCANO_CODES`), stop the server and start it again.
 
 ## Tests
@@ -68,7 +83,7 @@ The token is stored in `data/app.db` after the first login, so `login` normally 
 
 ## Watcher checks (`scripts/watcher.py`, Phase 2)
 
-Needs `WATCH_VOLCANO_CODES` in `.env`.
+Needs volcano codes: the saved area (Phase 6), or `WATCH_VOLCANO_CODES` in `.env` before that.
 
 ```sh
 uv run python scripts/watcher.py run-once             # run both watcher jobs once

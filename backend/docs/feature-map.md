@@ -13,9 +13,9 @@ Not features on their own, but every feature depends on them.
 |---|---|---|---|---|
 | B1 | MAGMA client: token store, rate limit, cache, errors | `magma/` | 1 | Done |
 | B2 | Health view: token state, budget used, last polls, stale flags | `api/`, `magma/`, `watcher/` | 1, 2 | Done |
-| B3 | Data model and database | `db/`, `models.py` | 1–7 (tables added per phase) | In progress (Phases 1–5 tables) |
+| B3 | Data model and database | `db/`, `models.py` | 1–7 (tables added per phase) | In progress (Phases 1–6 tables) |
 | B4 | Login and roles (operator, coordinator) | `auth/`, `api/` | 3 | Done |
-| B5 | Area setup: province, regency, volcano(es) | `api/`, `magma/` (`area/*`, `volcano/list`) | 6 | Not started |
+| B5 | Area setup: province, regency, volcano(es) | `api/`, `magma/` (`area/*`, `volcano/list`) | 6 | In progress (implemented; manual check pending) |
 
 ## MVP features (`description.md` §5)
 
@@ -24,7 +24,7 @@ Not features on their own, but every feature depends on them.
 | F1 | Watcher (detect) | `watcher/`, `hazards/`, `magma/` | Inbox | 2 (volcano), 9 (landslide, earthquake) | In progress (volcano done) |
 | F2 | Verification panel | `api/` (verification endpoint), `magma/` (`volcano/visual`, `volcano/helicorder`, `press-release`) | Draft view, side panel | 8 | Not started |
 | F3 | Draft generator | `drafting/` (builder, templates, reference tables, glossary), `hazards/` | Draft view | 4 | Done (volcano; other hazards in Phase 9; reference tables to check against PDFs) |
-| F4 | Village localisation | `localise/`, `magma/` (`my-location`), `drafting/` (per-village sections) | Villages | 6 | Not started |
+| F4 | Village localisation | `localise/`, `magma/` (`my-location`), `drafting/` (per-village sections) | Villages | 6 | In progress (implemented; manual check pending) |
 | F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue | 5 (workflow), 8 (outputs) | In progress (workflow done; outputs in Phase 8) |
 | F6 | Receipt tracker | `dissemination/`, `public/`, `api/` | Receipts | 7 | Not started |
 | F7 | Simulation mode | `simulation/`, `hazards/` (`replay()`) | Simulation | 2 | In progress (volcano done; other hazards in Phase 9) |

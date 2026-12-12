@@ -15,6 +15,7 @@ from sqlalchemy.engine import Engine
 from app.config import Settings
 from app.drafting.service import DraftService
 from app.hazards.volcano import VolcanoAdapter
+from app.localise.area import watched_codes
 from app.magma.client import MagmaClient
 from app.magma.errors import MagmaError
 from app.models import Event
@@ -36,6 +37,7 @@ class Watcher:
                  drafts: DraftService | None = None):
         self.settings = settings
         self.drafts = drafts
+        self.engine = engine
         self.magma = magma
         self.adapter = VolcanoAdapter(magma, clock)
         self.store = DetectionStore(engine, clock)
@@ -44,7 +46,8 @@ class Watcher:
 
     @property
     def codes(self) -> list[str]:
-        return self.settings.watch_volcano_codes
+        """Watched volcanoes from the area setup (WATCH_VOLCANO_CODES until it is first saved)."""
+        return watched_codes(self.engine, self.settings)
 
     # --- helpers ---------------------------------------------------------
 
@@ -85,13 +88,17 @@ class Watcher:
         if self._skip_for_soft_cap(name):
             self._record(name, ok=True, skipped=True, note="soft cap reached: every other run skipped")
             return 0
+        codes = self.codes
+        if not codes:
+            self._record(name, ok=True, note="no volcano codes configured (PUT /api/config/area)")
+            return 0
         created, draft_errors = 0, []
         try:
             resp = await self.adapter.volcano_list(fresh=True)
             if resp.stale:
                 self._record(name, ok=False, error="MAGMA unavailable; stale data is not used for detection")
                 return 0
-            changes, seeded = self.store.level_changes(resp.data, self.codes)
+            changes, seeded = self.store.level_changes(resp.data, codes)
             for row, previous in changes:
                 ev = await self.adapter.level_change_event(row, previous=previous)
                 if stored := self.store.store_event(ev):
@@ -99,7 +106,7 @@ class Watcher:
                     log.info("Level change detected: %s", ev.title)
                     self._draft(stored, draft_errors)
                 self.store.accept_level(row)
-            missing = [c for c in self.codes if c not in {r.get("ga_code") for r in resp.data}]
+            missing = [c for c in codes if c not in {r.get("ga_code") for r in resp.data}]
             note = "; ".join(filter(None, [
                 f"baseline seeded for {', '.join(seeded)}" if seeded else None,
                 f"unknown codes: {', '.join(missing)}" if missing else None,
@@ -119,8 +126,12 @@ class Watcher:
         if self._skip_for_soft_cap(name):
             self._record(name, ok=True, skipped=True, note="soft cap reached: every other run skipped")
             return 0
+        codes = self.codes
+        if not codes:
+            self._record(name, ok=True, note="no volcano codes configured (PUT /api/config/area)")
+            return 0
         created, seeded, errors = 0, [], []
-        for code in self.codes:
+        for code in codes:
             try:
                 items = await self.adapter.recent_vens(code, days=VEN_WINDOW_DAYS, max_pages=VEN_MAX_PAGES)
                 new, was_seeded = self.store.new_vens(code, items)

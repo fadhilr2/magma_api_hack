@@ -3,6 +3,8 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.localise.area import AreaInvalid
+from app.localise.service import VillageNotFound
 from app.magma.errors import MagmaError, MagmaNotFound, MagmaUnavailable
 from app.workflow.service import WorkflowError
 
@@ -11,6 +13,14 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(WorkflowError)
     async def _workflow(_: Request, exc: WorkflowError):
         return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
+
+    @app.exception_handler(AreaInvalid)
+    async def _area_invalid(_: Request, exc: AreaInvalid):
+        return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    @app.exception_handler(VillageNotFound)
+    async def _village_not_found(_: Request, exc: VillageNotFound):
+        return JSONResponse(status_code=404, content={"detail": "Village not found"})
 
     @app.exception_handler(MagmaNotFound)
     async def _not_found(_: Request, exc: MagmaNotFound):

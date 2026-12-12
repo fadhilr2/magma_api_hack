@@ -8,7 +8,8 @@ Run from the backend folder:
     uv run python scripts/watcher.py set-baseline SMR 1   # pretend SMR was at level 1, so the next run sees a change
     uv run python scripts/watcher.py clear-events --yes   # delete all events (dev database only)
 
-Watched volcanoes come from WATCH_VOLCANO_CODES in .env.
+Watched volcanoes come from the saved area (PUT /api/config/area), or from
+WATCH_VOLCANO_CODES in .env until the area is first saved.
 """
 
 import argparse
@@ -39,10 +40,11 @@ async def run(args) -> int:
     watcher = Watcher(settings, magma, engine)
     try:
         if args.cmd == "run-once":
-            if not settings.watch_volcano_codes:
-                print("WATCH_VOLCANO_CODES is empty in .env")
+            codes = watcher.codes
+            if not codes:
+                print("No volcano codes: save the area (PUT /api/config/area) or set WATCH_VOLCANO_CODES")
                 return 1
-            print(f"Watching: {', '.join(settings.watch_volcano_codes)}")
+            print(f"Watching: {', '.join(codes)}")
             levels = await watcher.poll_volcano_levels()
             vens = await watcher.poll_eruptions()
             print(f"Events created: {levels} level change(s), {vens} eruption notice(s)")
@@ -51,7 +53,7 @@ async def run(args) -> int:
                       f"note={state.get('note')} error={state.get('error')}")
             print(f"Budget used today: {magma.budget.used_today()}")
         elif args.cmd == "state":
-            print(f"Watched codes: {settings.watch_volcano_codes or '(none)'}")
+            print(f"Watched codes: {watcher.codes or '(none)'}")
             for key, value in sorted(watcher.store.with_prefix("").items()):
                 if key.startswith("ven-baseline:"):
                     value = f"{len(value)} VEN id(s) seen at first run"

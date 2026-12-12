@@ -9,6 +9,8 @@
   them. The older drafts get a "Data baru tersedia" note, as they do when a new
   level change arrives.
 - Simulated and real events never share a draft. Every step is logged.
+- A new draft gets a section per active village (zones as saved, no MAGMA
+  call), all of them selected, and the area's Pusdalops contact.
 """
 
 import logging
@@ -17,6 +19,8 @@ from sqlalchemy.engine import Engine
 from sqlmodel import Session, select
 
 from app.drafting.builder import DraftBuilder, default_editable
+from app.localise import service as localise
+from app.localise.area import get_area
 from app.models import Draft, DraftEvent, Event
 from app.timeutil import Clock, utcnow
 from app.workflow.log import add_log
@@ -56,14 +60,17 @@ class DraftService:
                 log.info("Eruption notice attached to draft %s (version %s)", newest.id, newest.version)
                 return newest
 
+            villages = localise.snapshot(db)
+            area = get_area(db)
             draft = Draft(
                 event_id=event.id,
                 subject_code=event.subject_code,
                 hazard=event.hazard,
                 subtype=event.subtype,
                 simulated=event.simulated,
-                locked_json=self.builder.build_locked(event),
-                editable_json=default_editable(),
+                locked_json=self.builder.build_locked(event, villages),
+                editable_json=default_editable(area.pusdalops_contact if area else "",
+                                               [v["id"] for v in villages]),
                 created_at=now,
                 updated_at=now,
             )

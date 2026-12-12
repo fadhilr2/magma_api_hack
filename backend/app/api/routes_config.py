@@ -1,0 +1,61 @@
+"""Area setup (B5) and MAGMA reference lists for its dropdowns.
+
+Reading: any logged-in role. Saving the area: operator.
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Request
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.auth.deps import require_role
+from app.auth.service import CurrentUser
+
+router = APIRouter(prefix="/api", tags=["area"])
+
+Operator = Annotated[CurrentUser, Depends(require_role("operator"))]
+
+
+class AreaRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    province_id: str = Field(min_length=1, max_length=10, description="From GET /api/ref/provinces, e.g. \"33\"")
+    city_id: str = Field(min_length=1, max_length=10,
+                         description="From GET /api/ref/provinces/{id}/cities, e.g. \"3308\"")
+    volcano_codes: list[str] = Field(max_length=20, description="From GET /api/ref/volcanoes, e.g. [\"MER\"]")
+    eq_radius_km: float | None = Field(None, gt=0, le=500)
+    pusdalops_contact: str | None = Field(None, max_length=200)
+
+    @field_validator("volcano_codes")
+    @classmethod
+    def _codes(cls, v: list[str]) -> list[str]:
+        out = [c.strip().upper() for c in v if c.strip()]
+        for c in out:
+            if not c.isalnum() or len(c) > 5:
+                raise ValueError(f"invalid volcano code {c!r}")
+        return out
+
+
+@router.get("/config/area")
+def get_area(request: Request) -> dict:
+    return request.app.state.area.get()
+
+
+@router.put("/config/area")
+async def put_area(request: Request, body: AreaRequest, user: Operator) -> dict:
+    return await request.app.state.area.save(body.model_dump(), user.id)
+
+
+@router.get("/ref/provinces")
+async def provinces(request: Request) -> list[dict]:
+    return await request.app.state.area.provinces()
+
+
+@router.get("/ref/provinces/{province_id}/cities")
+async def cities(request: Request, province_id: Annotated[str, Path(pattern=r"^\d{1,4}$")]) -> list[dict]:
+    return await request.app.state.area.cities(province_id)
+
+
+@router.get("/ref/volcanoes")
+async def volcanoes(request: Request) -> list[dict]:
+    return await request.app.state.area.volcanoes()

@@ -1,0 +1,40 @@
+{# Per-village sections (F4): only the villages the operator selected. Drafts made
+   before Phase 6 have no `villages` and show nothing here. The advisory is a
+   model, not a KRB zone: it is always labelled as such and never given a level. #}
+{% set all_villages = locked.villages if locked.villages is defined else [] %}
+{% set selected = editable.get("selected_village_ids") or [] %}
+{% set notes = editable.get("village_notes") or {} %}
+{% set shown = all_villages | selectattr("id", "in", selected) | list %}
+{% if shown %}
+
+Desa/kelurahan ({{ shown | length }}):
+{% for v in shown %}
+- {{ v.name }}{% if v.kecamatan %}, Kec. {{ v.kecamatan }}{% endif %}{% if v.contact_label %} (kontak: {{ v.contact_label }}){% endif %}
+
+{% if not v.zones_available %}
+  Zona belum tersedia; lihat peta KRB di MAGMA Indonesia.
+{% else %}
+{% if v.krb %}
+  {{ v.krb_label }} G. {{ locked.subject_name }}{% if v.krb.remark %}: {{ v.krb.remark }}{% endif %}
+
+{% else %}
+  Di luar KRB G. {{ locked.subject_name }}{% if v.other_krb %} (berada di {{ v.other_krb.label }} G. {{ v.other_krb.volcano_name | title }}){% endif %}
+
+{% endif %}
+{% if v.response %}
+  Respons yang diharapkan: {{ v.response.terjemahan }}
+{% endif %}
+{% if v.volcano_advisory %}
+  Pemodelan, bukan KRB{% if v.volcano_advisory.name %} ({{ v.volcano_advisory.name }}){% endif %}: {{ v.volcano_advisory.remark or "-" }}
+{% endif %}
+  Gerakan tanah: {{ v.ground_movement.level if v.ground_movement and v.ground_movement.level else "-" }} | Gempa bumi: {{ v.earthquake.kelas if v.earthquake and v.earthquake.kelas else "-" }} | Tsunami: {{ v.tsunami.level if v.tsunami and v.tsunami.level else "-" }}
+{% endif %}
+{% if notes.get(v.id | string) %}
+  Catatan BPBD: {{ notes.get(v.id | string) }}
+{% endif %}
+{% endfor %}
+{% set labels = shown | selectattr("response") | map(attribute="response.message_label") | unique | list %}
+{% if labels %}
+({{ labels | join(" ") }})
+{% endif %}
+{% endif %}

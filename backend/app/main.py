@@ -9,13 +9,24 @@ from contextlib import asynccontextmanager
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import Depends, FastAPI
 
-from app.api import errors, routes_auth, routes_drafts, routes_events, routes_health, routes_simulation
+from app.api import (
+    errors,
+    routes_auth,
+    routes_config,
+    routes_drafts,
+    routes_events,
+    routes_health,
+    routes_simulation,
+    routes_villages,
+)
 from app.auth.deps import current_user, require_role, require_xrw
 from app.auth.service import AuthService
 from app.config import Settings, get_settings
 from app.db import create_tables, make_engine
 from app.drafting.builder import DraftBuilder
 from app.drafting.service import DraftService
+from app.localise.area import AreaService
+from app.localise.service import VillageService
 from app.magma.client import MagmaClient
 from app.simulation.service import SimulationService
 from app.watcher.jobs import Watcher, register_jobs
@@ -46,15 +57,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.watcher = watcher
         app.state.simulation = SimulationService(watcher.adapter, engine, drafts=drafts)
         app.state.workflow = WorkflowService(engine, builder, watcher.adapter, watcher.store)
+        app.state.area = AreaService(engine, magma, settings)
+        app.state.villages = VillageService(engine, magma)
 
         scheduler = AsyncIOScheduler(job_defaults={"max_instances": 1, "coalesce": True})
         app.state.scheduler = scheduler
-        if settings.watcher_enabled and settings.watch_volcano_codes:
+        if settings.watcher_enabled:
+            # Codes are read on every run, so a saved area setup applies at the next poll.
             register_jobs(scheduler, watcher)
             scheduler.start()
-            log.info("Watcher started for %s", ", ".join(settings.watch_volcano_codes))
-        elif settings.watcher_enabled:
-            log.warning("WATCHER_ENABLED is true but WATCH_VOLCANO_CODES is empty; watcher not started")
+            codes = watcher.codes
+            if codes:
+                log.info("Watcher started for %s", ", ".join(codes))
+            else:
+                log.warning("Watcher started with no volcano codes; set them with PUT /api/config/area")
         try:
             yield
         finally:
@@ -79,6 +95,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_events.router, dependencies=any_user)
     app.include_router(routes_drafts.router, dependencies=any_user)
     app.include_router(routes_simulation.router, dependencies=operator)
+    app.include_router(routes_config.router, dependencies=any_user)  # PUT checks operator itself
+    app.include_router(routes_villages.router, dependencies=any_user)  # changes check operator
     return app
 
 
