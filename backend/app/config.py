@@ -28,11 +28,17 @@ class Settings(BaseSettings):
     public_base_url: str = "http://localhost:8000"
     database_path: Path = Path("./data/app.db")
 
-    # Seeded accounts (used from Phase 3)
+    # Seeded console accounts (created on start when missing; see app/auth/service.py)
     seed_operator_username: str = "operator"
     seed_operator_password: SecretStr | None = None
     seed_coordinator_username: str = "koordinator"
     seed_coordinator_password: SecretStr | None = None
+
+    # Console sessions
+    session_ttl_hours: int = Field(12, ge=1, le=24 * 30)
+    # Browsers accept Secure cookies on http://localhost; set false only for
+    # plain-HTTP hosts other than localhost.
+    session_cookie_secure: bool = True
 
     # Watcher
     watcher_enabled: bool = False
@@ -40,6 +46,16 @@ class Settings(BaseSettings):
     # Phase 6 moves this into area_config, seeded from here.
     watch_volcano_codes: Annotated[list[str], NoDecode] = []
     tz_display: str = "Asia/Jakarta"
+
+    @field_validator("seed_operator_password", "seed_coordinator_password", mode="before")
+    @classmethod
+    def _seed_password(cls, v):
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None  # empty in .env means "not set"
+        raw = v.get_secret_value() if isinstance(v, SecretStr) else str(v)
+        if len(raw) < 8:
+            raise ValueError("seed passwords need at least 8 characters")
+        return v
 
     @field_validator("watch_volcano_codes", mode="before")
     @classmethod

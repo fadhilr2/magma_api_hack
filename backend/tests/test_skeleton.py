@@ -3,10 +3,11 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from tests.conftest import FIXTURES, load_fixture
+from tests.conftest import FIXTURES, load_fixture, login
 
 
 def test_health_ok(client):
+    login(client)
     r = client.get("/api/health")
     assert r.status_code == 200
     body = r.json()

@@ -18,6 +18,16 @@ uv run uvicorn app.main:app --reload
 - http://localhost:8000/docs: try every endpoint in the browser ("Try it out" → "Execute")
 - Stop with `Ctrl+C`.
 
+### Logging in (from Phase 3)
+
+Every `/api` route except login needs a session. In `/docs`:
+
+1. Open `POST /api/auth/login`, **Try it out**, put `XMLHttpRequest` in the `x-requested-with` field and `{"username": "operator", "password": "<SEED_OPERATOR_PASSWORD>"}` in the body, then **Execute**.
+2. The browser keeps the session cookie, so later calls work. Any POST (simulation, logout) also needs `XMLHttpRequest` in its `x-requested-with` field, or it gets 403.
+3. The coordinator account (`koordinator`) can read health and events but gets 403 on simulation.
+
+Five wrong passwords for one username lock it for 15 minutes (429).
+
 `.env` is read only at start-up. After changing it (e.g. `WATCHER_ENABLED`, `WATCH_VOLCANO_CODES`), stop the server and start it again.
 
 ## Tests
@@ -52,6 +62,15 @@ uv run python scripts/watcher.py clear-events --yes   # delete all events (dev d
 ```
 
 Stop the server before using these if its watcher is on (`WATCHER_ENABLED=true`), so the two don't poll at the same time.
+
+## Console accounts (`scripts/users.py`, Phase 3)
+
+The server creates the two accounts from `SEED_*` in `.env` on start, and never overwrites existing ones.
+
+```sh
+uv run python scripts/users.py list     # accounts and their active sessions
+uv run python scripts/users.py reseed   # after changing a SEED_*_PASSWORD: reset both accounts and log them out
+```
 
 ## Help
 

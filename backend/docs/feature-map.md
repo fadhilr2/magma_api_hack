@@ -12,22 +12,22 @@ Not features on their own, but every feature depends on them.
 | ID | Foundation | Backend modules | Phase | Status |
 |---|---|---|---|---|
 | B1 | MAGMA client: token store, rate limit, cache, errors | `magma/` | 1 | Done |
-| B2 | Health view: token state, budget used, last polls, stale flags | `api/`, `magma/`, `watcher/` | 1, 2 | In progress (last polls in Phase 2) |
-| B3 | Data model and database | `db/`, `models.py` | 1–7 (tables added per phase) | Not started |
-| B4 | Login and roles (operator, coordinator) | `auth/`, `api/` | 3 | Not started |
+| B2 | Health view: token state, budget used, last polls, stale flags | `api/`, `magma/`, `watcher/` | 1, 2 | Done |
+| B3 | Data model and database | `db/`, `models.py` | 1–7 (tables added per phase) | In progress (Phases 1–2 tables) |
+| B4 | Login and roles (operator, coordinator) | `auth/`, `api/` | 3 | Done |
 | B5 | Area setup: province, regency, volcano(es) | `api/`, `magma/` (`area/*`, `volcano/list`) | 6 | Not started |
 
 ## MVP features (`description.md` §5)
 
 | ID | Feature | Backend modules | Console screen (tentative) | Phase | Status |
 |---|---|---|---|---|---|
-| F1 | Watcher (detect) | `watcher/`, `hazards/`, `magma/` | Inbox | 2 (volcano), 9 (landslide, earthquake) | Not started |
+| F1 | Watcher (detect) | `watcher/`, `hazards/`, `magma/` | Inbox | 2 (volcano), 9 (landslide, earthquake) | In progress (volcano done) |
 | F2 | Verification panel | `api/` (verification endpoint), `magma/` (`volcano/visual`, `volcano/helicorder`, `press-release`) | Draft view, side panel | 8 | Not started |
 | F3 | Draft generator | `drafting/` (builder, templates, reference tables, glossary), `hazards/` | Draft view | 4 | Not started |
 | F4 | Village localisation | `localise/`, `magma/` (`my-location`), `drafting/` (per-village sections) | Villages | 6 | Not started |
 | F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue | 5 (workflow), 8 (outputs) | Not started |
 | F6 | Receipt tracker | `dissemination/`, `public/`, `api/` | Receipts | 7 | Not started |
-| F7 | Simulation mode | `simulation/`, `hazards/` (`replay()`) | Simulation | 2 | Not started |
+| F7 | Simulation mode | `simulation/`, `hazards/` (`replay()`) | Simulation | 2 | In progress (volcano done; other hazards in Phase 9) |
 
 **Cut order if late:** landslide and earthquake parts of F1 first (volcano + F2–F7 is still a complete demo).
 
@@ -52,7 +52,7 @@ These apply to every feature; check them when a feature is marked Done.
 | ID | Constraint | Enforced in | Status |
 |---|---|---|---|
 | C1 | All MAGMA calls via the backend; token server-side; log in once | `magma/`, `config.py` | Done |
-| C2 | Server-side cache; 60/min and 5,000/day respected; polling well above 3 s | `magma/`, `watcher/` | In progress (watcher pacing in Phase 2) |
+| C2 | Server-side cache; 60/min and 5,000/day respected; polling well above 3 s | `magma/`, `watcher/` | Done |
 | C3 | Level and recommendation exactly as MAGMA returns them | `hazards/`, `drafting/` (locked fields), `workflow/` | Not started |
 | C4 | "MAGMA Indonesia, PVMBG", update time and disclaimer on every view and message | `drafting/` templates, `public/`, console layout | Not started |
 | C5 | Human approval before anything is sent; no auto-advance | `workflow/` | Not started |

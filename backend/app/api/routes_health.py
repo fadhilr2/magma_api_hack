@@ -2,7 +2,7 @@
 
 Shows the MAGMA client's state without making a MAGMA call: token state (never
 the token), budget used today, cache, recent outbound calls. Phase 2 adds the
-state of each watcher job (B2); Phase 3 puts it behind login.
+state of each watcher job (B2). Any logged-in role.
 """
 
 from fastapi import APIRouter, Request

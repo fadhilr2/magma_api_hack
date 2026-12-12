@@ -7,9 +7,11 @@ import logging
 from contextlib import asynccontextmanager
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
-from app.api import errors, routes_events, routes_health, routes_simulation
+from app.api import errors, routes_auth, routes_events, routes_health, routes_simulation
+from app.auth.deps import current_user, require_role, require_xrw
+from app.auth.service import AuthService
 from app.config import Settings, get_settings
 from app.db import create_tables, make_engine
 from app.magma.client import MagmaClient
@@ -29,6 +31,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = make_engine(settings)
         create_tables(engine)
         app.state.engine = engine
+        auth = AuthService(engine, settings)
+        auth.seed_users()
+        app.state.auth = auth
         magma = MagmaClient(settings, engine)
         watcher = Watcher(settings, magma, engine)
         app.state.magma = magma
@@ -58,9 +63,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     errors.install(app)
-    app.include_router(routes_health.router)
-    app.include_router(routes_events.router)
-    app.include_router(routes_simulation.router)
+    # Every console route needs a session; state-changing calls also need
+    # X-Requested-With (docs/backend_architecture.md §12, §13).
+    any_user = [Depends(require_xrw), Depends(current_user)]
+    operator = [Depends(require_xrw), Depends(require_role("operator"))]
+    app.include_router(routes_auth.router)
+    app.include_router(routes_health.router, dependencies=any_user)
+    app.include_router(routes_events.router, dependencies=any_user)
+    app.include_router(routes_simulation.router, dependencies=operator)
     return app
 
 

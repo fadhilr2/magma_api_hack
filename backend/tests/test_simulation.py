@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.hazards.volcano import VolcanoAdapter
 from app.main import create_app
 from app.simulation.service import SimulationService
-from tests.conftest import BASE, LOGIN_URL, load_fixture, login_ok, make_client
+from tests.conftest import BASE, LOGIN_URL, TEST_BASE_URL, load_fixture, login, login_ok, make_client
 
 V2 = f"{BASE}/api/v2"
 VOLCANOES = load_fixture("volcano_list__200.json")
@@ -81,7 +81,8 @@ async def test_replayed_eruption(sim):
 def api(cfg):
     with respx.mock(assert_all_called=False) as r:
         mock_all(r)
-        with TestClient(create_app(cfg)) as c:
+        with TestClient(create_app(cfg), base_url=TEST_BASE_URL) as c:
+            login(c, "operator")
             yield c, r
 
 

@@ -11,6 +11,11 @@ os.environ.setdefault("WATCHER_ENABLED", "false")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
+# Seeded console accounts (Phase 3).
+PASSWORDS = {"operator": "operator-pass-123", "koordinator": "koordinator-pass-123"}
+# Secure cookies are only sent back over https.
+TEST_BASE_URL = "https://testserver"
+
 
 @pytest.fixture
 def settings(tmp_path):
@@ -23,6 +28,8 @@ def settings(tmp_path):
         magma_app_id=None,
         magma_secret_key=None,
         watcher_enabled=False,
+        seed_operator_password=PASSWORDS["operator"],
+        seed_coordinator_password=PASSWORDS["koordinator"],
     )
 
 
@@ -32,8 +39,16 @@ def client(settings):
 
     from app.main import create_app
 
-    with TestClient(create_app(settings)) as c:
+    with TestClient(create_app(settings), base_url=TEST_BASE_URL) as c:
         yield c
+
+
+def login(c, username: str = "operator"):
+    """Log a TestClient in. Also sets X-Requested-With on the client, as the console does."""
+    c.headers["X-Requested-With"] = "XMLHttpRequest"
+    r = c.post("/api/auth/login", json={"username": username, "password": PASSWORDS[username]})
+    assert r.status_code == 200, r.text
+    return r
 
 
 def load_fixture(name: str):

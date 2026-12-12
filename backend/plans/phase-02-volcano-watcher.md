@@ -1,6 +1,6 @@
 # Phase 2: F1 Watcher (volcano), F7 Simulation mode
 
-> **Status:** Implemented 2026-12-11; manual check pending.
+> **Status:** Done, 2026-12-12
 > **Features:** F1 (volcano part), F7 (volcano part), B2 (completes: last poll per job), C2 (completes: watcher pacing).
 > **References:** `docs/backend-phases.md` Phase 2; `docs/backend_architecture.md` §5, §6, §11.
 
@@ -98,6 +98,7 @@ From `docs/backend-phases.md`: with the watcher on against the live API, a repla
 - **Eruption candidates are listed only when a code is given**, to save one MAGMA call per request.
 - **Extra route `GET /api/events/{id}`** returns one event with its raw MAGMA data.
 - **Other MAGMA errors map to 502**, besides 404 (`MagmaNotFound`) and 503 (`MagmaUnavailable`).
+- **`ven/filter` and `var/filter` dates must be strictly before today**: the live API answers 422 "Date must be before today" for today's date (its docs say "cannot be after today"). VEN searches leave out `end_date`, which still returns today's VENs; a VAR lookup for today falls back to the newest VAR. Found during the manual check.
 - **The two jobs are offset by 20 s** so they don't fire in the same second. `/api/health` also shows whether the scheduler is `running`.
 - **`tzdata` is an explicit dependency**: `zoneinfo` needs it on Windows.
 - **`app/main.py` configures logging** at INFO so detections and watcher start-up show next to uvicorn's own logs.
@@ -105,6 +106,7 @@ From `docs/backend-phases.md`: with the watcher on against the live API, a repla
 
 ## Result
 
-- `uv run pytest`: **68 passed** (25 new: 17 in `tests/test_volcano_watcher.py`, 8 in `tests/test_simulation.py`).
+- `uv run pytest`: **69 passed** (26 new: 18 in `tests/test_volcano_watcher.py`, 8 in `tests/test_simulation.py`).
 - Offline smoke test: the server starts and serves `/api/health` (with the `watcher` section), `/api/events`, `/api/simulation` and `/api/simulation/candidates`.
-- Manual check against the live API: **pending** (steps above).
+- Manual check against the live API with `KAR`: **passed** (all five steps).
+- Carried forward: watched volcanoes move from `WATCH_VOLCANO_CODES` into `area_config` in Phase 6; landslide and earthquake watchers and replay in Phase 9.

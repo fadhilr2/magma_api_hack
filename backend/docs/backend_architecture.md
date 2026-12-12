@@ -294,6 +294,8 @@ SEED_OPERATOR_USERNAME=operator
 SEED_OPERATOR_PASSWORD=
 SEED_COORDINATOR_USERNAME=koordinator
 SEED_COORDINATOR_PASSWORD=
+SESSION_TTL_HOURS=12
+SESSION_COOKIE_SECURE=true  # browsers accept Secure cookies on http://localhost
 WATCHER_ENABLED=true
 TZ_DISPLAY=Asia/Jakarta     # overridden per volcano by its own time zone
 ```

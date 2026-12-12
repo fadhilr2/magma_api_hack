@@ -48,4 +48,5 @@ Test counts, manual-check outcome, what is carried forward.
 |---|---|---|
 | 0 | Project skeleton (no plan written) | Done |
 | 1 | [phase-01-magma-client.md](phase-01-magma-client.md) | Done |
-| 2 | [phase-02-volcano-watcher.md](phase-02-volcano-watcher.md) | In progress |
+| 2 | [phase-02-volcano-watcher.md](phase-02-volcano-watcher.md) | Done |
+| 3 | [phase-03-auth.md](phase-03-auth.md) | Done |

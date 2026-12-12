@@ -1,6 +1,6 @@
 """Simulation mode (F7): list replayable records and replay one as a simulated event.
 
-Unauthenticated until Phase 3 (then operator only).
+Operator only (see app/main.py).
 """
 
 from typing import Literal

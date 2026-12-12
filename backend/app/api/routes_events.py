@@ -1,6 +1,6 @@
 """GET /api/events: detected and simulated events, newest first (the console inbox).
 
-Unauthenticated until Phase 3.
+Any logged-in role (see app/main.py).
 """
 
 from fastapi import APIRouter, HTTPException, Query, Request

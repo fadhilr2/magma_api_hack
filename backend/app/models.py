@@ -77,3 +77,30 @@ class Event(SQLModel, table=True):
     raw_json: dict = Field(sa_column=Column(JSON, nullable=False))
     simulated: bool = False
     detected_at: datetime
+
+
+# --- Phase 3: login and roles (B4) ----------------------------------------
+
+
+class User(SQLModel, table=True):
+    """A console account. Seeded from env on start (operator, coordinator)."""
+
+    __tablename__ = "user"
+
+    id: int | None = Field(default=None, primary_key=True)
+    username: str = Field(unique=True, index=True)
+    display_name: str
+    role: str  # operator | coordinator
+    password_hash: str  # argon2
+    created_at: datetime
+
+
+class UserSession(SQLModel, table=True):
+    """Server-side session. ``id`` is the SHA-256 of the cookie token, never the token itself."""
+
+    __tablename__ = "session"
+
+    id: str = Field(primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    created_at: datetime
+    expires_at: datetime
