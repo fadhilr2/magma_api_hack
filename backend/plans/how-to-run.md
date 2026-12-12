@@ -45,6 +45,17 @@ Every detected or replayed event becomes a draft. `POST /api/simulation` returns
 
 Every POST/PATCH needs `x-requested-with`. Switch account by calling login again. A stale `version` gets 409: read the draft again. `GET /api/drafts/{id}` shows the `log`; once approved, `body` is the frozen message.
 
+#### Testing a PATCH in `/docs`, step by step
+
+1. `GET /api/drafts/{draft_id}` → **Execute**. In the response, note `version` (e.g. `3`) and, under `locked.villages`, the `id` of each village (e.g. Desa Atas is `1`).
+2. Open `PATCH /api/drafts/{draft_id}` → **Try it out**. Put the same `draft_id`, `XMLHttpRequest` in `x-requested-with`, and this body, with your numbers:
+   ```json
+   {"version": 3, "editable": {"selected_village_ids": [1]}}
+   ```
+3. **Execute**. The response is the updated draft: `body` now says "Desa/kelurahan (1):" and `version` is one higher. Use that new version for the next PATCH; reusing the old one gets 409.
+
+Other fields work the same way, e.g. `{"version": 4, "editable": {"village_notes": {"1": "Titik kumpul: balai desa."}}}`.
+
 ### Area and villages (from Phase 6)
 
 | Step | Who | Call |
