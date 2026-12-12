@@ -1,11 +1,14 @@
 {# Loudspeaker script for one village.
    Standard text: BNPB (2012), Pedoman Sistem Peringatan Dini Berbasis Masyarakat, §3.2.2
-   "Format Informasi Peringatan Dini" (teks standar pengeras suara):
-     "Disini ... (pemberi peringatan), berdasarkan kondisi ... (gejala alam), maka disampaikan
-      kepada masyarakat bahwa situasi ... (jenis bencana) ditetapkan pada status ... (status).
-      Untuk masyarakat di sekitar ... (daerah/desa) dihimbau untuk ... (respon masyarakat).
-      Tunggu informasi lanjutan dari ... (lembaga pemberi peringatan)."
-   The slots are filled from the draft; PVMBG's level label and recommendation are quoted as stored. #}
+   "Format Informasi Peringatan Dini", pp. 19-20 (checked against the PDF on 2026-12-13):
+     "Disini. . . . . . (sebutkan siapa pemberi peringatan), berdasarkan kondisi. . . . . .
+      (sebutkan gejala alam), maka disampaikan kepada masyarakat bahwa situasi. . . . . .
+      (sebutkan jenis bencana) ditetapkan pada pada status. . . . . . (sebutkan statusnya).
+      Untuk masyarakat di sekitar. . . . . . (sebutkan nama daerah/desa) dihimbau untuk. . . . . .
+      (sebutkan respon masyarakat). Tunggu inforimasi lanjutan dari. . . . . . (sebutkan lembaga
+      pemberi peringatan)."
+   The script fills the slots from the draft and leaves out the source's typos ("pada pada",
+   "inforimasi"); PVMBG's level label and recommendation are quoted as stored. #}
 {% if locked.simulated %}
 PERHATIAN: INI SIMULASI, BUKAN KEJADIAN NYATA.
 

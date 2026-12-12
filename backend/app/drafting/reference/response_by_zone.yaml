@@ -26,8 +26,10 @@ sources:
   bnpb:
     citation: "BNPB (2012), Pedoman Sistem Peringatan Dini Berbasis Masyarakat"
     table: "Tabel 4.1: Level peringatan dan respon yang diharapkan"
+    section: "§4.2 Pengerahan dan Evakuasi Masyarakat, p. 26"
+    publisher: "BNPB, Direktorat Kesiapsiagaan, September 2012"
     transcribed_from: "lomba/magma_api_hack/idea/references/pedoman_sistem_peringatan_dini_berbasis_masyarakat.md"
-    checked: false
+    checked: true  # compared with the PDF (Pedoman_EWS_Masyarakat.pdf) on 2026-12-13, incl. "Level 1- Normal"
 
 levels:
   1:
@@ -45,7 +47,7 @@ levels:
           original: "Communities in HZ III may carry out daily activity as long as they are in compliance with regulatory requirements from local government according to the technical recommendation of the Geological Agency, Ministry of Energy and Mineral Resources"
           terjemahan: "Masyarakat di KRB III dapat beraktivitas sehari-hari selama mematuhi ketentuan pemerintah daerah sesuai rekomendasi teknis Badan Geologi, Kementerian Energi dan Sumber Daya Mineral."
     bnpb:
-      level: "Level 1 - Normal"
+      level: "Level 1- Normal"
       respon_masyarakat: "Aktivitas normal"
       keterangan: "Tidak ada ancaman bencana"
   2:
@@ -65,7 +67,7 @@ levels:
     bnpb:
       level: "Level 2 - Waspada"
       respon_masyarakat: "Aktivitas terbatas di daerah rawan bencana"
-      keterangan: "Mulai mengecek perlengkapan"
+      keterangan: "Mulai Mengecek Perlengkapan"
   3:
     andreastuti:
       original: "Communities in HZ I should improve their awareness and must not carry out activities along river valleys that originate at or near the volcano's summit\nCommunities in HZ II should start to prepare for evacuation and await an evacuation order from the local government according to the technical recommendation of the Geological Agency, Ministry Energy and Mineral Resources. Community in HZ III are not permitted to carry out daily activities and should prepare to evacuate"
