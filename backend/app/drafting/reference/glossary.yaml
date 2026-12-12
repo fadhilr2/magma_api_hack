@@ -31,7 +31,7 @@ terms:
     level: 1
     patterns: ['\bNormal\b']
     source: bali_5_3
-    definition: "Aktivitas Gunung Api, berdasarkan hasil pengamatan visual, kegempaan, dan gejala vulkanik lain, tidak memperlihatkan adanya kelainan."
+    definition: "Aktivitas Gunung Api, berdasarkan pengamatan hasil visual, kegempaan, dan gejala vulkanik lain, tidak memperlihatkan adanya kelainan."
   - term: "Level II (Waspada)"
     level: 2
     patterns: ['\bWaspada\b']
