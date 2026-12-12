@@ -13,7 +13,7 @@ Not features on their own, but every feature depends on them.
 |---|---|---|---|---|
 | B1 | MAGMA client: token store, rate limit, cache, errors | `magma/` | 1 | Done |
 | B2 | Health view: token state, budget used, last polls, stale flags | `api/`, `magma/`, `watcher/` | 1, 2 | Done |
-| B3 | Data model and database | `db/`, `models.py` | 1–7 (tables added per phase) | In progress (Phases 1–2 tables) |
+| B3 | Data model and database | `db/`, `models.py` | 1–7 (tables added per phase) | In progress (Phases 1–5 tables) |
 | B4 | Login and roles (operator, coordinator) | `auth/`, `api/` | 3 | Done |
 | B5 | Area setup: province, regency, volcano(es) | `api/`, `magma/` (`area/*`, `volcano/list`) | 6 | Not started |
 
@@ -25,7 +25,7 @@ Not features on their own, but every feature depends on them.
 | F2 | Verification panel | `api/` (verification endpoint), `magma/` (`volcano/visual`, `volcano/helicorder`, `press-release`) | Draft view, side panel | 8 | Not started |
 | F3 | Draft generator | `drafting/` (builder, templates, reference tables, glossary), `hazards/` | Draft view | 4 | Done (volcano; other hazards in Phase 9; reference tables to check against PDFs) |
 | F4 | Village localisation | `localise/`, `magma/` (`my-location`), `drafting/` (per-village sections) | Villages | 6 | Not started |
-| F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue | 5 (workflow), 8 (outputs) | Not started |
+| F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue | 5 (workflow), 8 (outputs) | In progress (workflow done; outputs in Phase 8) |
 | F6 | Receipt tracker | `dissemination/`, `public/`, `api/` | Receipts | 7 | Not started |
 | F7 | Simulation mode | `simulation/`, `hazards/` (`replay()`) | Simulation | 2 | In progress (volcano done; other hazards in Phase 9) |
 
@@ -53,9 +53,9 @@ These apply to every feature; check them when a feature is marked Done.
 |---|---|---|---|
 | C1 | All MAGMA calls via the backend; token server-side; log in once | `magma/`, `config.py` | Done |
 | C2 | Server-side cache; 60/min and 5,000/day respected; polling well above 3 s | `magma/`, `watcher/` | Done |
-| C3 | Level and recommendation exactly as MAGMA returns them | `hazards/`, `drafting/` (locked fields), `workflow/` | In progress (adapters and drafts; PATCH lock in Phase 5) |
+| C3 | Level and recommendation exactly as MAGMA returns them | `hazards/`, `drafting/` (locked fields), `workflow/` | Done (adapters, drafts, PATCH accepts operator fields only) |
 | C4 | "MAGMA Indonesia, PVMBG", update time and disclaimer on every view and message | `drafting/` templates, `public/`, console layout | In progress (draft messages; receipt page and console later) |
-| C5 | Human approval before anything is sent; no auto-advance | `workflow/` | Not started |
+| C5 | Human approval before anything is sent; no auto-advance | `workflow/` | Done |
 | C6 | Stale cache flagged; no PVMBG, Badan Geologi, ESDM or BNPB logos | `magma/` (cache), console, `public/` | Not started |
 | C7 | Open-source components only; licence list in the submission | all; `pyproject.toml`, `package.json` | Not started |
 | C8 | Input validation, HTML sanitising, auth on approval/admin, HTTPS | `api/`, `hazards/` (nh3), `auth/`, Caddy | Not started |

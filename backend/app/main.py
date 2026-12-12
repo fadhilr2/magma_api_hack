@@ -19,6 +19,7 @@ from app.drafting.service import DraftService
 from app.magma.client import MagmaClient
 from app.simulation.service import SimulationService
 from app.watcher.jobs import Watcher, register_jobs
+from app.workflow.service import WorkflowService
 
 log = logging.getLogger("app")
 # uvicorn only configures its own loggers; show ours (detections, watcher) too.
@@ -37,12 +38,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         auth.seed_users()
         app.state.auth = auth
         magma = MagmaClient(settings, engine)
-        drafts = DraftService(engine, DraftBuilder(settings))
+        builder = DraftBuilder(settings)
+        drafts = DraftService(engine, builder)
         watcher = Watcher(settings, magma, engine, drafts=drafts)
         app.state.magma = magma
         app.state.drafts = drafts
         app.state.watcher = watcher
         app.state.simulation = SimulationService(watcher.adapter, engine, drafts=drafts)
+        app.state.workflow = WorkflowService(engine, builder, watcher.adapter, watcher.store)
 
         scheduler = AsyncIOScheduler(job_defaults={"max_instances": 1, "coalesce": True})
         app.state.scheduler = scheduler

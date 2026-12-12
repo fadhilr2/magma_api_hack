@@ -45,12 +45,32 @@ The existing API tests log in first.
 
 ## Manual check
 
-1. Set `SEED_OPERATOR_PASSWORD` and `SEED_COORDINATOR_PASSWORD` in `.env` and start the server.
+1. In `.env` (at least 8 characters each), then start the server:
+   ```
+   SEED_OPERATOR_PASSWORD=<operator password>
+   SEED_COORDINATOR_PASSWORD=<koordinator password>
+   ```
 2. In `/docs`, `GET /api/health` gives 401.
-3. `POST /api/auth/login` as operator with `X-Requested-With: XMLHttpRequest` gives 200. Health, events and simulation now work.
-4. `POST /api/auth/logout`, then health gives 401 again.
-5. Log in as `koordinator`: `POST /api/simulation` gives 403; events works.
-6. 6 wrong passwords in a row give 429.
+3. `POST /api/auth/login`, with `XMLHttpRequest` in the `x-requested-with` field:
+   ```json
+   {"username": "operator", "password": "<operator password>"}
+   ```
+   Expect 200 with `{"username": "operator", "display_name": "Operator", "role": "operator"}`. Health, events and simulation now work. The same call without `x-requested-with` gives 403.
+4. `POST /api/auth/logout` (with `x-requested-with`, no body) gives 204. Health then gives 401 again.
+5. Log in as koordinator:
+   ```json
+   {"username": "koordinator", "password": "<koordinator password>"}
+   ```
+   Then `POST /api/simulation`:
+   ```json
+   {"kind": "level_change", "code": "KAR"}
+   ```
+   gives 403, while `GET /api/events` works.
+6. `POST /api/auth/login` 6 times in a row with a wrong password:
+   ```json
+   {"username": "operator", "password": "salah-salah"}
+   ```
+   The first 5 give 401; the 6th gives 429 with a `Retry-After` header. The username stays locked for 15 minutes (`uv run python scripts/users.py list` still works).
 
 ## Exit
 

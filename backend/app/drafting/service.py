@@ -1,10 +1,14 @@
-"""Turns each stored event into a draft (docs/backend_architecture.md §5, §8).
+"""Turns each stored event into a draft (docs/backend_architecture.md §5, §8, §9).
 
 - A level change always opens a new draft.
-- An eruption notice (VEN) for a volcano that already has an open draft
-  (status not ``sent``) with the same ``simulated`` flag is attached to it,
-  so a burst of VENs doesn't flood the inbox. Otherwise it opens a new draft.
-- Simulated and real events never share a draft.
+- An eruption notice (VEN) attaches to the volcano's newest unsent draft (same
+  ``simulated`` flag) while that draft is still being edited (``draft`` or
+  ``returned``), so a burst of VENs doesn't flood the inbox.
+- If that draft is already ``submitted`` or ``approved``, the VEN opens a new
+  draft instead: what the coordinator is reviewing never changes underneath
+  them. The older drafts get a "Data baru tersedia" note, as they do when a new
+  level change arrives.
+- Simulated and real events never share a draft. Every step is logged.
 """
 
 import logging
@@ -15,10 +19,16 @@ from sqlmodel import Session, select
 from app.drafting.builder import DraftBuilder, default_editable
 from app.models import Draft, DraftEvent, Event
 from app.timeutil import Clock, utcnow
+from app.workflow.log import add_log
 
 log = logging.getLogger("app.drafting")
 
 CLOSED_STATUSES = ("sent",)
+EDITABLE_STATUSES = ("draft", "returned")
+
+
+def new_data_note(draft_id: int) -> str:
+    return f"Data baru tersedia: draf #{draft_id}"
 
 
 class DraftService:
@@ -28,39 +38,53 @@ class DraftService:
         self._clock = clock
 
     def on_event(self, event: Event) -> Draft:
-        """Open a draft for the event, or attach it to the volcano's open draft."""
+        """Open a draft for the event, or attach it to the volcano's draft being edited."""
         with Session(self.engine) as db:
-            open_draft = self._open_draft_for(db, event) if event.subtype == "eruption" else None
             now = self._clock()
-            if open_draft is not None:
-                open_draft.locked_json = self.builder.attach(open_draft.locked_json, event)
-                open_draft.version += 1
-                open_draft.updated_at = now
-                draft = open_draft
-                log.info("Eruption notice attached to draft %s (version %s)", draft.id, draft.version)
-            else:
-                draft = Draft(
-                    event_id=event.id,
-                    subject_code=event.subject_code,
-                    hazard=event.hazard,
-                    subtype=event.subtype,
-                    simulated=event.simulated,
-                    locked_json=self.builder.build_locked(event),
-                    editable_json=default_editable(),
-                    created_at=now,
-                    updated_at=now,
-                )
+            unsent = self._unsent_drafts(db, event)
+            newest = unsent[0] if unsent else None
+            if event.subtype == "eruption" and newest is not None and newest.status in EDITABLE_STATUSES:
+                newest.locked_json = self.builder.attach(newest.locked_json, event)
+                newest.version += 1
+                newest.updated_at = now
+                db.add(newest)
+                db.add(DraftEvent(draft_id=newest.id, event_id=event.id))
+                add_log(db, newest, "attached", now, from_status=newest.status,
+                        note=f"Laporan erupsi {event.source_id}")
+                db.commit()
+                db.refresh(newest)
+                log.info("Eruption notice attached to draft %s (version %s)", newest.id, newest.version)
+                return newest
+
+            draft = Draft(
+                event_id=event.id,
+                subject_code=event.subject_code,
+                hazard=event.hazard,
+                subtype=event.subtype,
+                simulated=event.simulated,
+                locked_json=self.builder.build_locked(event),
+                editable_json=default_editable(),
+                created_at=now,
+                updated_at=now,
+            )
             db.add(draft)
             db.flush()
             db.add(DraftEvent(draft_id=draft.id, event_id=event.id))
+            add_log(db, draft, "created", now, note=f"Dari event {event.id}")
+            for older in unsent:
+                older.new_data_note = new_data_note(draft.id)
+                older.updated_at = now
+                db.add(older)
+                add_log(db, older, "new_data", now, from_status=older.status, note=older.new_data_note)
             db.commit()
             db.refresh(draft)
             return draft
 
     @staticmethod
-    def _open_draft_for(db: Session, event: Event) -> Draft | None:
+    def _unsent_drafts(db: Session, event: Event) -> list[Draft]:
+        """The volcano's unsent drafts with the same simulated flag, newest first."""
         if not event.subject_code:
-            return None
+            return []
         q = (
             select(Draft)
             .where(Draft.hazard == event.hazard,
@@ -69,4 +93,4 @@ class DraftService:
                    Draft.status.not_in(CLOSED_STATUSES))
             .order_by(Draft.created_at.desc(), Draft.id.desc())
         )
-        return db.exec(q).first()
+        return list(db.exec(q).all())

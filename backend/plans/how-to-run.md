@@ -30,7 +30,20 @@ Five wrong passwords for one username lock it for 15 minutes (429).
 
 ### Drafts (from Phase 4)
 
-Every detected or replayed event becomes a draft. `POST /api/simulation` returns the `draft_id`; read it with `GET /api/drafts/{id}`: `body` is the message text, `locked` has the PVMBG fields plus the operator material (`level_tasks`, `response_by_zone`, `glossary`). An eruption for a volcano that already has an open draft attaches to it (its `version` goes up) instead of opening a new one.
+Every detected or replayed event becomes a draft. `POST /api/simulation` returns the `draft_id`; read it with `GET /api/drafts/{id}`: `body` is the message text, `locked` has the PVMBG fields plus the operator material (`level_tasks`, `response_by_zone`, `glossary`). An eruption for a volcano whose draft is still being edited (`draft` or `returned`) attaches to it (its `version` goes up). If that draft is already `submitted` or `approved`, the eruption opens a new draft and the older one shows `new_data_note` ("Data baru tersedia").
+
+### Workflow (from Phase 5)
+
+| Step | Who | Call |
+|---|---|---|
+| Edit operator fields | operator | `PATCH /api/drafts/{id}` with `{"version": <current>, "editable": {"pusdalops_contact": "...", "notes": "..."}}` |
+| Submit for approval | operator | `POST /api/drafts/{id}/submit` |
+| Send back | koordinator | `POST /api/drafts/{id}/return` with `{"note": "..."}` |
+| Approve | koordinator | `POST /api/drafts/{id}/approve` with `{"version": <the version you read>}` |
+| Mark as sent | operator | `POST /api/drafts/{id}/send` |
+| Fetch MAGMA data again | operator | `POST /api/drafts/{id}/rebuild` (back to `draft`, approval cleared) |
+
+Every POST/PATCH needs `x-requested-with`. Switch account by calling login again. A stale `version` gets 409: read the draft again. `GET /api/drafts/{id}` shows the `log`; once approved, `body` is the frozen message.
 
 `.env` is read only at start-up. After changing it (e.g. `WATCHER_ENABLED`, `WATCH_VOLCANO_CODES`), stop the server and start it again.
 

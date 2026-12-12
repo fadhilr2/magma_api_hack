@@ -73,11 +73,29 @@ Andreastuti's "Frequency of Report" column is not used. The next update follows 
 
 ## Manual check
 
-1. Log in as operator in `/docs`.
-2. `POST /api/simulation` for a KAR eruption: the response has a `draft_id`. `GET /api/drafts/{id}`: the body shows SIMULASI, the level label and recommendation exactly as on MAGMA, source, issue time, next update (+24 h at Level II), disclaimer and the glossary block.
-3. Replay a second KAR eruption: it attaches to the same draft (`version` 2, two `event_ids`, "Laporan erupsi berikutnya (1)" in the body).
-4. `POST /api/simulation` for a KAR level change: a new draft. `locked.level_tasks` matches Tabel 5.6 Level II. Replaying another KAR eruption now attaches to this newest open draft.
-5. Check the three YAML files in `app/drafting/reference/` against the original PDFs, then set `checked: true` in each.
+In `/docs`, with `XMLHttpRequest` in the `x-requested-with` field of every POST.
+
+1. `POST /api/auth/login`:
+   ```json
+   {"username": "operator", "password": "<SEED_OPERATOR_PASSWORD>"}
+   ```
+2. `GET /api/simulation/candidates` with `code` = `KAR`. Copy two `ven_id` values from `"kind": "eruption"` entries.
+3. `POST /api/simulation`:
+   ```json
+   {"kind": "eruption", "code": "KAR", "ven_id": "<first ven_id>"}
+   ```
+   The response has a `draft_id`. `GET /api/drafts/{id}`: the body shows SIMULASI, the level label and recommendation exactly as on MAGMA, source, issue time, next update (+24 h at Level II), disclaimer and the glossary block.
+4. `POST /api/simulation`:
+   ```json
+   {"kind": "eruption", "code": "KAR", "ven_id": "<second ven_id>"}
+   ```
+   It attaches to the same draft (same `draft_id`, `version` 2, two `event_ids`, "Laporan erupsi berikutnya (1)" in the body).
+5. `POST /api/simulation`:
+   ```json
+   {"kind": "level_change", "code": "KAR"}
+   ```
+   This opens a new draft. `locked.level_tasks.items` matches Tabel 5.6 Level II. Replaying another KAR eruption now attaches to this newest open draft.
+6. Check the three YAML files in `app/drafting/reference/` against the original PDFs, then set `checked: true` in each.
 
 ## Exit
 

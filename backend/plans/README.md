@@ -30,7 +30,8 @@ Per module: what it does and the key decisions.
 Automated cases to write.
 
 ## Manual check
-Steps for a person to run against the live app or API.
+Steps for a person to run against the live app or API, with an example input for every call
+(request body, query values, `.env` lines or script arguments) and the expected answer.
 
 ## Exit
 Criteria from docs/backend-phases.md.
@@ -51,4 +52,4 @@ Test counts, manual-check outcome, what is carried forward.
 | 2 | [phase-02-volcano-watcher.md](phase-02-volcano-watcher.md) | Done |
 | 3 | [phase-03-auth.md](phase-03-auth.md) | Done |
 | 4 | [phase-04-draft-generator.md](phase-04-draft-generator.md) | Done |
-| 5 | [phase-05-workflow.md](phase-05-workflow.md) | In progress |
+| 5 | [phase-05-workflow.md](phase-05-workflow.md) | Done |

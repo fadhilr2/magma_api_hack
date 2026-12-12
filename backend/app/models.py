@@ -131,6 +131,13 @@ class Draft(SQLModel, table=True):
     outputs_json: dict | None = Field(default=None, sa_column=Column(JSON, nullable=True))
     created_at: datetime
     updated_at: datetime
+    # Phase 5: workflow (F5). Nullable, so existing databases gain them on start (app/db.py).
+    approved_version: int | None = None
+    approved_by: int | None = Field(default=None, foreign_key="user.id")
+    approved_at: datetime | None = None
+    sent_at: datetime | None = None
+    sent_by: int | None = Field(default=None, foreign_key="user.id")
+    new_data_note: str | None = None  # "Data baru tersedia: draf #N"
 
 
 class DraftEvent(SQLModel, table=True):
@@ -140,3 +147,22 @@ class DraftEvent(SQLModel, table=True):
 
     draft_id: int = Field(foreign_key="draft.id", primary_key=True)
     event_id: int = Field(foreign_key="event.id", primary_key=True)
+
+
+# --- Phase 5: workflow (F5) ----------------------------------------------------
+
+
+class DraftLog(SQLModel, table=True):
+    """Audit trail: every action on a draft. ``user_id`` is null for system actions."""
+
+    __tablename__ = "draft_log"
+
+    id: int | None = Field(default=None, primary_key=True)
+    draft_id: int = Field(foreign_key="draft.id", index=True)
+    user_id: int | None = Field(default=None, foreign_key="user.id")
+    action: str  # created | attached | new_data | edit | submit | approve | return | send | rebuild
+    from_status: str | None = None
+    to_status: str | None = None
+    version: int  # draft version after the action
+    note: str | None = None
+    at: datetime

@@ -67,13 +67,28 @@ Phase 1 delivered a MAGMA client that respects the login and request limits. Pha
 
 How to run the server and the scripts: [how-to-run.md](how-to-run.md).
 
-Run against the live MAGMA API. It costs about 10–20 requests.
+Run against the live MAGMA API. It costs about 10–20 requests. The examples use `KAR` (Karangetang).
 
-1. Put `WATCH_VOLCANO_CODES=<code>` in `.env`.
+1. In `.env`:
+   ```
+   WATCH_VOLCANO_CODES=KAR
+   ```
 2. Run `uv run python scripts/watcher.py run-once` twice. The first run seeds the baselines (0 events) and the second creates 0 events.
-3. Run `scripts/watcher.py set-baseline <code> 1`, then `run-once`. Expect one level-change event with MAGMA's label and recommendation. Run `run-once` again: no new event. Finish with `clear-events`.
-4. Start the server with `WATCHER_ENABLED=true`. `/api/health` should show both jobs with `last_run_at` updating every 2 min, and the budget rising by about 2 per cycle for one volcano.
-5. In `/docs`, call `GET /api/simulation/candidates?code=<code>`, then `POST /api/simulation` for one level change and one eruption. Both should appear in `GET /api/events` with `simulated: true`.
+3. Run `uv run python scripts/watcher.py set-baseline KAR 1`, then `run-once`. Expect one level-change event with MAGMA's label and recommendation. Run `run-once` again: no new event. Finish with `uv run python scripts/watcher.py clear-events --yes`.
+4. Start the server with `WATCHER_ENABLED=true` in `.env`. `/api/health` should show both jobs with `last_run_at` updating every 2 min, and the budget rising by about 2 per cycle for one volcano.
+5. In `/docs`:
+   - `GET /api/simulation/candidates` with `code` = `KAR`. Copy a `ven_id` from an `"kind": "eruption"` entry.
+   - `POST /api/simulation`:
+     ```json
+     {"kind": "level_change", "code": "KAR"}
+     ```
+   - `POST /api/simulation`:
+     ```json
+     {"kind": "eruption", "code": "KAR", "ven_id": "<ven_id>"}
+     ```
+   - Both should appear in `GET /api/events` with `simulated: true`. Set `simulated` = `true` to see only those.
+
+   From Phase 3 on, log in first and fill `x-requested-with` (see `phase-03-auth.md`).
 
 ## Exit
 

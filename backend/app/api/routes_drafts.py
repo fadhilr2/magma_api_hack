@@ -1,14 +1,22 @@
-"""Drafts (F3), read-only for now: Phase 5 adds editing and the workflow transitions.
+"""Drafts (F3) and their workflow (F5).
 
-Any logged-in role (see app/main.py).
+Reading: any logged-in role (see app/main.py). Workflow actions check the role
+per route, and again in app/workflow/service.py.
 """
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict, Field
 from sqlmodel import Session, select
 
+from app.auth.deps import require_role
+from app.auth.service import CurrentUser
 from app.drafting.builder import DraftBuilder
-from app.models import Draft, DraftEvent
+from app.models import Draft, DraftEvent, DraftLog, User
 from app.timeutil import as_utc
+
+FROZEN_STATUSES = ("approved", "sent")
 
 router = APIRouter(prefix="/api", tags=["drafts"])
 
@@ -36,6 +44,7 @@ def draft_summary(d: Draft) -> dict:
         "subject_code": d.subject_code,
         "level_label": locked.get("level_label"),
         "simulated": d.simulated,
+        "new_data": d.new_data_note is not None,
         "attached_eruptions": len(locked.get("attached_eruptions") or []),
         "created_at": as_utc(d.created_at),
         "updated_at": as_utc(d.updated_at),
@@ -58,17 +67,112 @@ def list_drafts(
         return [draft_summary(d) for d in db.exec(q).all()]
 
 
-@router.get("/drafts/{draft_id}")
-def get_draft(request: Request, draft_id: int) -> dict:
+def draft_detail(db: Session, d: Draft) -> dict:
+    names = {u.id: u.username for u in db.exec(select(User)).all()}
+    logs = db.exec(select(DraftLog).where(DraftLog.draft_id == d.id).order_by(DraftLog.at, DraftLog.id)).all()
+    frozen = d.outputs_json if d.status in FROZEN_STATUSES and d.outputs_json else None
+    return {
+        **draft_summary(d),
+        "event_id": d.event_id,
+        "event_ids": event_ids(db, d.id),
+        "new_data_note": d.new_data_note,
+        "approved_version": d.approved_version,
+        "approved_by": names.get(d.approved_by),
+        "approved_at": as_utc(d.approved_at),
+        "sent_at": as_utc(d.sent_at),
+        "sent_by": names.get(d.sent_by),
+        "locked": d.locked_json,
+        "editable": d.editable_json,
+        # Once approved, the message is the frozen one (what the coordinator approved).
+        "body": frozen["body"] if frozen else DraftBuilder.render_body(d.locked_json, d.editable_json),
+        "body_frozen": bool(frozen),
+        "log": [
+            {"action": x.action, "user": names.get(x.user_id) if x.user_id else "system",
+             "from_status": x.from_status, "to_status": x.to_status, "version": x.version,
+             "note": x.note, "at": as_utc(x.at)}
+            for x in logs
+        ],
+    }
+
+
+def _detail_response(request: Request, draft_id: int) -> dict:
     with Session(request.app.state.engine) as db:
         d = db.get(Draft, draft_id)
         if d is None:
             raise HTTPException(404, "Draft not found")
-        return {
-            **draft_summary(d),
-            "event_id": d.event_id,
-            "event_ids": event_ids(db, d.id),
-            "locked": d.locked_json,
-            "editable": d.editable_json,
-            "body": DraftBuilder.render_body(d.locked_json, d.editable_json),
-        }
+        return draft_detail(db, d)
+
+
+@router.get("/drafts/{draft_id}")
+def get_draft(request: Request, draft_id: int) -> dict:
+    return _detail_response(request, draft_id)
+
+
+# --- workflow (Phase 5) --------------------------------------------------------
+
+
+class EditableChanges(BaseModel):
+    """Operator fields only: anything else (e.g. locked fields) is rejected with 422."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pusdalops_contact: str | None = Field(None, max_length=200)
+    notes: str | None = Field(None, max_length=2000)
+    village_notes: dict[str, Annotated[str, Field(max_length=1000)]] | None = Field(None, max_length=100)
+    selected_village_ids: list[int] | None = Field(None, max_length=500)
+
+
+class EditRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(description="The draft version you edited (from GET); 409 if it changed")
+    editable: EditableChanges
+
+
+class ApproveRequest(BaseModel):
+    version: int = Field(description="The draft version you reviewed; 409 if it changed")
+
+
+class ReturnRequest(BaseModel):
+    note: str = Field(min_length=1, max_length=1000, description="What the operator should change")
+
+
+Operator = Annotated[CurrentUser, Depends(require_role("operator"))]
+Coordinator = Annotated[CurrentUser, Depends(require_role("coordinator"))]
+
+
+@router.patch("/drafts/{draft_id}")
+def edit_draft(request: Request, draft_id: int, body: EditRequest, user: Operator) -> dict:
+    changes = body.editable.model_dump(exclude_unset=True, exclude_none=True)
+    request.app.state.workflow.edit(draft_id, user, body.version, changes)
+    return _detail_response(request, draft_id)
+
+
+@router.post("/drafts/{draft_id}/submit")
+def submit_draft(request: Request, draft_id: int, user: Operator) -> dict:
+    request.app.state.workflow.submit(draft_id, user)
+    return _detail_response(request, draft_id)
+
+
+@router.post("/drafts/{draft_id}/approve")
+def approve_draft(request: Request, draft_id: int, body: ApproveRequest, user: Coordinator) -> dict:
+    request.app.state.workflow.approve(draft_id, user, body.version)
+    return _detail_response(request, draft_id)
+
+
+@router.post("/drafts/{draft_id}/return")
+def return_draft(request: Request, draft_id: int, body: ReturnRequest, user: Coordinator) -> dict:
+    request.app.state.workflow.return_(draft_id, user, body.note)
+    return _detail_response(request, draft_id)
+
+
+@router.post("/drafts/{draft_id}/send")
+def send_draft(request: Request, draft_id: int, user: Operator) -> dict:
+    request.app.state.workflow.send(draft_id, user)
+    return _detail_response(request, draft_id)
+
+
+@router.post("/drafts/{draft_id}/rebuild")
+async def rebuild_draft(request: Request, draft_id: int, user: Operator) -> dict:
+    await request.app.state.workflow.rebuild(draft_id, user)
+    return _detail_response(request, draft_id)
