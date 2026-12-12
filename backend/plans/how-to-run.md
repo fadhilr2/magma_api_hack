@@ -28,6 +28,8 @@ Every `/api` route except login needs a session. In `/docs`:
 
 Five wrong passwords for one username lock it for 15 minutes (429).
 
+**Demo login.** With `DEMO_LOGIN=true` in `.env`, the console's login page shows "Masuk sebagai Operator" and "Masuk sebagai Koordinator" (no password), and the header shows "Ganti ke Koordinator/Operator" to switch roles in one click (it stays on a draft page, so submit → switch → approve works). The seeded accounts must exist (their seed passwords set). Anyone who can open the site gets in: use it only for a demo deployment. Off, `POST /api/auth/demo-login` is 404.
+
 ### Drafts (from Phase 4)
 
 Every detected or replayed event becomes a draft. `POST /api/simulation` returns the `draft_id`; read it with `GET /api/drafts/{id}`: `body` is the message text, `locked` has the PVMBG fields plus the operator material (`level_tasks`, `response_by_zone`, `glossary`). An eruption for a volcano whose draft is still being edited (`draft` or `returned`) attaches to it (its `version` goes up). If that draft is already `submitted` or `approved`, the eruption opens a new draft and the older one shows `new_data_note` ("Data baru tersedia").

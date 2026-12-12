@@ -33,6 +33,29 @@ export function useLogin() {
   })
 }
 
+/** Whether the server offers one-click demo login (DEMO_LOGIN=true). */
+export function useDemo() {
+  return useQuery({
+    queryKey: ['demo'],
+    queryFn: () => api<{ enabled: boolean }>('/api/auth/demo'),
+    staleTime: Infinity,
+    retry: false,
+  })
+}
+
+/** Demo only: log in as a role's seeded account; also the header's role switch. */
+export function useDemoLogin() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (role: User['role']) => api<User>('/api/auth/demo-login', { method: 'POST', body: { role } }),
+    onSuccess: (user) => {
+      qc.clear() // the other role's data (inbox, drafts) is not reused
+      qc.setQueryData(ME_KEY, user)
+      qc.setQueryData(['demo'], { enabled: true })
+    },
+  })
+}
+
 export function useLogout() {
   const qc = useQueryClient()
   return useMutation({

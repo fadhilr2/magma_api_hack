@@ -171,12 +171,27 @@ class AuthService:
                 user.password_hash = self.hasher.hash(password)
                 db.add(user)
 
-            now = self._clock()
-            db.exec(delete(UserSession).where(UserSession.expires_at <= now))
-            raw = secrets.token_urlsafe(32)
-            db.add(UserSession(id=token_hash(raw), user_id=user.id, created_at=now, expires_at=now + self.ttl))
-            db.commit()
-            return _current(user), raw
+            return _current(user), self._open_session(db, user)
+
+    def demo_login(self, role: str) -> tuple[CurrentUser, str]:
+        """Open a session for a seeded account without its password (DEMO_LOGIN only)."""
+        if not self.settings.demo_login:
+            raise AuthError("Demo login is off")
+        username = dict((r, u) for r, u, _ in self.seed_accounts()).get(role)
+        with Session(self.engine) as db:
+            user = db.exec(select(User).where(User.username == username, User.role == role)).first()
+            if user is None:
+                raise AuthError(f"No {role} account; set its seed password and restart")
+            return _current(user), self._open_session(db, user)
+
+    def _open_session(self, db: Session, user: User) -> str:
+        """Add a session row (and drop expired ones); returns the raw cookie token."""
+        now = self._clock()
+        db.exec(delete(UserSession).where(UserSession.expires_at <= now))
+        raw = secrets.token_urlsafe(32)
+        db.add(UserSession(id=token_hash(raw), user_id=user.id, created_at=now, expires_at=now + self.ttl))
+        db.commit()
+        return raw
 
     def _verify(self, stored_hash: str | None, password: str) -> bool:
         try:
