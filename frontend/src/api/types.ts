@@ -125,3 +125,47 @@ export type Volcano = { code: string; name: string; level: number | null }
 
 /** backend/app/localise/area.py area_dict() (fields the console uses) */
 export type Area = { configured: boolean; volcano_codes: string[]; pusdalops_contact: string }
+
+/** One part of the verification panel: its own error and freshness (backend verification._section). */
+export type Section<T> = { items: T[]; error: string | null; stale: boolean; fetched_at: string | null }
+
+/** backend/app/drafting/verification.py VerificationService.for_draft() */
+export type Verification = {
+  draft_id: number
+  subject_code: string | null
+  subject_name: string | null
+  reports: { label: string | null; url: string }[]
+  cameras: Section<{ id: string | number | null; station: string | null; sensor: string | null; captured_at: string | null; image_url: string | null; stale: boolean }>
+  seismographs: Section<{ scnl: string | null; station: string | null; channel: string | null; image_url: string | null }>
+  press_releases: Section<{ title: string | null; date: string | null; letter_number: string | null; url: string | null }>
+}
+
+/** backend/app/api/routes_drafts.py get_outputs() */
+export type Outputs = {
+  draft_id: number
+  status: Status
+  frozen: boolean
+  whatsapp: { village_id: number; name: string; text: string; link: string | null; wa_url: string }[]
+  social: string
+  loudspeaker: { village_id: number; name: string; text: string }[]
+}
+
+/** backend/app/dissemination/service.py ReceiptService.receipts() */
+export type Receipts = {
+  draft_id: number
+  status: Status
+  sent_at: string | null
+  total: number
+  opened: number
+  confirmed: number
+  villages: {
+    village_id: number
+    name: string
+    link: string
+    sent_at: string
+    opened_at: string | null
+    confirmed_at: string | null
+    confirmer_note: string | null
+    minutes_since_sent: number
+  }[]
+}

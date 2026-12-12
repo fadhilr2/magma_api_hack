@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { messageFor } from '../api/client'
 import { type DraftAction, useDraft, useDraftAction } from '../api/drafts'
 import type { DraftDetail, Editable, RefSource, Role } from '../api/types'
@@ -7,6 +7,9 @@ import { useMe } from '../auth/session'
 import { StatusBadge } from '../components/draft'
 import { STATUS_LABEL, formatTime } from '../lib/format'
 import { Button, ErrorLine, SimBadge } from '../components/ui'
+import OutputsTab from './draft/OutputsTab'
+import ReceiptsTab from './draft/ReceiptsTab'
+import VerificationTab from './draft/VerificationTab'
 
 const EDITABLE_STATUSES = ['draft', 'returned']
 
@@ -122,7 +125,55 @@ function Workspace({ d, role }: { d: DraftDetail; role: Role }) {
           <OperatorForm d={d} editing={editing} form={form} setForm={setForm} changes={changes} />
         </section>
       </div>
+
+      <Tabs d={d} />
     </>
+  )
+}
+
+type TabKey = 'verifikasi' | 'keluaran' | 'penerimaan'
+
+/** Tabs under the draft; the open one is in the URL (?tab=…). Nothing loads until a tab is opened. */
+function Tabs({ d }: { d: DraftDetail }) {
+  const [params, setParams] = useSearchParams()
+  const sent = d.status === 'sent'
+  const tabs: { key: TabKey; label: string; hint: string }[] = [
+    { key: 'verifikasi', label: 'Verifikasi', hint: 'Kamera, seismograf, siaran pers' },
+    { key: 'keluaran', label: 'Keluaran', hint: 'WhatsApp, media sosial, pengeras suara, cetak' },
+    ...(sent ? [{ key: 'penerimaan' as const, label: 'Penerimaan', hint: 'Desa yang sudah konfirmasi' }] : []),
+  ]
+  const asked = params.get('tab') as TabKey | null
+  const open = tabs.some((t) => t.key === asked) ? asked : sent && !params.has('tab') ? 'penerimaan' : null
+  const select = (k: TabKey | null) =>
+    setParams((p) => {
+      p.set('tab', k ?? 'none')
+      return p
+    }, { replace: true })
+
+  return (
+    <section className="mt-8">
+      <div role="tablist" className="flex flex-wrap gap-1 border-b border-gray-200">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={open === t.key}
+            onClick={() => select(open === t.key ? null : t.key)}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm ${open === t.key ? 'border-sky-700 font-medium text-sky-800' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
+          >
+            {t.label}
+            <span className="ml-2 hidden text-xs text-gray-400 sm:inline">{t.hint}</span>
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="pt-4">
+        {open === 'verifikasi' && <VerificationTab id={d.id} />}
+        {open === 'keluaran' && <OutputsTab id={d.id} />}
+        {open === 'penerimaan' && <ReceiptsTab id={d.id} villages={d.locked.villages} />}
+        {!open && <p className="text-sm text-gray-500">Pilih tab di atas. Verifikasi mengambil data langsung dari MAGMA.</p>}
+      </div>
+    </section>
   )
 }
 

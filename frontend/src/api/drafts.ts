@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, api } from './client'
-import type { DraftDetail, DraftSummary, Editable } from './types'
+import type { DraftDetail, DraftSummary, Editable, Outputs, Receipts, Verification } from './types'
 
 export function useDrafts() {
   return useQuery({
@@ -46,6 +46,33 @@ export function useDraft(id: number) {
   })
 }
 
+/** Live camera, seismograph and press data from MAGMA: fetched only while the tab is open. */
+export function useVerification(id: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['draft', id, 'verification'],
+    queryFn: () => api<Verification>(`/api/drafts/${id}/verification`),
+    enabled,
+    staleTime: 60_000,
+  })
+}
+
+export function useOutputs(id: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['draft', id, 'outputs'],
+    queryFn: () => api<Outputs>(`/api/drafts/${id}/outputs`),
+    enabled,
+  })
+}
+
+export function useReceipts(id: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['draft', id, 'receipts'],
+    queryFn: () => api<Receipts>(`/api/drafts/${id}/receipts`),
+    enabled,
+    refetchInterval: 15_000,
+  })
+}
+
 export type DraftAction =
   | { type: 'edit'; version: number; editable: Partial<Editable> }
   | { type: 'submit' }
@@ -75,6 +102,9 @@ export function useDraftAction(id: number) {
     mutationFn: (a: DraftAction) => call(id, a).then(normalise),
     onSuccess: (detail) => {
       qc.setQueryData(['draft', id], detail)
+      // Outputs and receipts follow the draft (edits change the preview, send makes the links).
+      qc.invalidateQueries({ queryKey: ['draft', id, 'outputs'] })
+      qc.invalidateQueries({ queryKey: ['draft', id, 'receipts'] })
       qc.invalidateQueries({ queryKey: ['drafts'] })
     },
     onError: (err) => {
