@@ -2,15 +2,16 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, messageFor } from '../api/client'
-import type { Area, Candidate, Volcano } from '../api/types'
+import { useArea, useVolcanoes } from '../api/setup'
+import type { Candidate } from '../api/types'
 import { Button, ErrorLine, PageTitle } from '../components/ui'
+import { LEVEL_TERM } from '../lib/format'
 
-const LEVEL = ['', 'I (Normal)', 'II (Waspada)', 'III (Siaga)', 'IV (Awas)']
 
 export default function Simulation() {
   const navigate = useNavigate()
-  const area = useQuery({ queryKey: ['area'], queryFn: () => api<Area>('/api/config/area') })
-  const volcanoes = useQuery({ queryKey: ['volcanoes'], queryFn: () => api<Volcano[]>('/api/ref/volcanoes'), staleTime: 60 * 60_000 })
+  const area = useArea()
+  const volcanoes = useVolcanoes()
   const [picked, setPicked] = useState<string | null>(null)
   const code = picked ?? area.data?.volcano_codes[0] ?? ''
 
@@ -59,7 +60,7 @@ export default function Simulation() {
             {!volcanoes.data && <option>{volcanoes.isError ? 'Daftar tidak tersedia' : 'Memuat…'}</option>}
             {sorted.map((v) => (
               <option key={v.code} value={v.code}>
-                {v.name} ({v.code}) · Level {LEVEL[v.level ?? 0] ?? v.level}
+                {v.name} ({v.code}) · {LEVEL_TERM[v.level ?? 0] ?? '-'}
                 {watched.has(v.code) ? ' · dipantau' : ''}
               </option>
             ))}

@@ -34,7 +34,7 @@ Layout: a top bar with the app name, nav links, the user and role, and logout. C
 
 ## Phases
 
-### FE1: Skeleton, client, login
+### FE1: Skeleton, client, login (done)
 - Vite + React + TS + Tailwind scaffold in `frontend/`; dev proxy; `npm run gen:api` makes `src/api/schema.d.ts` from the running backend.
 - API wrapper: header, cookie, errors mapped to readable Indonesian messages (401 → to login; 403, 409, 422, 503 with the server's `detail`).
 - Login page, the session check on load (`/api/auth/me`), logout, a route guard, and the layout with nav by role.
@@ -42,7 +42,7 @@ Layout: a top bar with the app name, nav links, the user and role, and logout. C
 
 **Exit:** log in as operator and as koordinator; the nav differs by role; `npm run build` passes and the built app works from `:8000`.
 
-### FE2: Inbox, draft view, workflow
+### FE2: Inbox, draft view, workflow (done)
 - Inbox: status tabs (default by role), a "Simulasi" filter, and rows showing title, level, status, version, a "Data baru" badge, attached-eruption count and updated time. Polled every 30 s.
 - Draft view:
   - left: message body (pre-wrap) and status, version and log;
@@ -53,14 +53,14 @@ Layout: a top bar with the app name, nav links, the user and role, and logout. C
 
 **Exit:** in the browser only, replay an eruption; then edit, submit, return, edit, submit, approve and send.
 
-### FE3: Verification, outputs, receipts
+### FE3: Verification, outputs, receipts (done)
 - Verification tab: camera grid (image, station, time, "lama" (stale) badge), seismograph images, press-release links, MAGMA report links; a section error shows in place.
 - Outputs tab: WhatsApp per village (text, "Salin" (copy), "Buka WhatsApp" link), social caption with copy, loudspeaker scripts with copy, and an "Cetak A4" (print A4) button that opens `/api/drafts/{id}/print`. Labelled "pratinjau" (preview) before approval and "dibekukan" (frozen) after.
 - Receipts tab (sent drafts): count `n dari N dikonfirmasi` (n of N confirmed), a table of villages (opened, confirmed, note, minutes since sent), unconfirmed first, a copy-link button per village; polled every 30 s.
 
 **Exit:** for a sent draft, copy a WhatsApp text, open one village link in a private window, confirm, and see the count change.
 
-### FE4: Setup and system
+### FE4: Setup and system (done)
 - Area: province → regency dropdowns, a volcano multi-select (code, name, level), Pusdalops contact, save; shows the `.env` fallback when not yet saved.
 - Villages: a table (name, kecamatan, KRB, ground movement, contact, zone status); add/edit form (name, kecamatan, lat, lng, contact) with warnings shown after save; refresh zones; deactivate (asks to confirm).
 - System: MAGMA status, token, budget used / caps, watcher jobs with last run and errors, cache counts.

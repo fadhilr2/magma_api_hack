@@ -6,21 +6,29 @@ export type Role = 'operator' | 'coordinator'
 /** backend/app/auth/service.py CurrentUser.out() */
 export type User = { username: string; display_name: string; role: Role }
 
-/** backend/app/api/routes_health.py (fields the console uses) */
+/** One watcher job's last run (backend/app/watcher/jobs.py Watcher._record) */
+export type JobState = { last_run_at: string; ok: boolean; events_created: number; error: string | null; skipped: boolean; note: string | null }
+
+/** backend/app/api/routes_health.py */
 export type Health = {
   status: string
-  watcher: {
-    enabled: boolean
-    running: boolean
-    watched_codes: string[]
-    jobs: Record<string, { last_run_at: string; ok: boolean; events_created: number; error: string | null; note: string | null; skipped: boolean }>
-  }
+  watcher: { enabled: boolean; running: boolean; watched_codes: string[]; jobs: Record<string, JobState> }
   magma: {
     status: 'ok' | 'degraded' | 'unavailable' | 'not_configured'
     credentials_configured: boolean
+    token: {
+      present: boolean
+      app_id_expires: string | null
+      last_login_at: string | null
+      next_login_allowed_at: string | null
+      failed_logins_last_hour: number
+      last_error: string | null
+    }
     budget: { utc_day: string; used_today: number; soft_cap: number; hard_cap: number; paused_until: string | null }
+    cache: { entries: number; expired: number }
     last_success_at: string | null
     last_failure: string | null
+    recent_calls: { at: string; path: string; status: number | string; duration_ms: number; cached: boolean }[]
   }
 }
 
@@ -123,8 +131,51 @@ export type Candidate =
 /** backend/app/localise/area.py AreaService.volcanoes() */
 export type Volcano = { code: string; name: string; level: number | null }
 
-/** backend/app/localise/area.py area_dict() (fields the console uses) */
-export type Area = { configured: boolean; volcano_codes: string[]; pusdalops_contact: string }
+/** backend/app/localise/area.py area_dict(); configured=false means the .env fallback */
+export type Area = {
+  configured: boolean
+  province_id: string | null
+  province_name: string | null
+  city_id: string | null
+  city_name: string | null
+  volcano_codes: string[]
+  eq_radius_km: number
+  pusdalops_contact: string
+  updated_at: string | null
+}
+
+/** MAGMA area lists (GET /api/ref/provinces, /api/ref/provinces/{id}/cities) */
+export type Region = { id: string; name: string }
+
+/** backend/app/localise/service.py parse_zones() */
+export type Zones = {
+  provinsi: string | null
+  kab_kota: string | null
+  krb: { volcano_name: string | null; level: number; remark: string | null } | null
+  volcano_advisory: { name: string | null; remark: string | null } | null
+  ground_movement: { level: string | null; keterangan: string | null } | null
+  earthquake: { kelas: string | null; keterangan: string | null } | null
+  tsunami: { level: string | null; wilayah: string | null; tahun: string | null } | null
+}
+
+/** backend/app/localise/service.py village_dict(); writes add `warnings` */
+export type Village = {
+  id: number
+  name: string
+  kecamatan: string
+  lat: number
+  lng: number
+  contact_label: string
+  zones: Zones | null
+  zones_fetched_at: string | null
+  zones_error: string | null
+  active: boolean
+  created_at: string
+  updated_at: string
+  warnings?: string[]
+}
+
+export type VillageFields = { name: string; kecamatan: string; lat: number; lng: number; contact_label: string }
 
 /** One part of the verification panel: its own error and freshness (backend verification._section). */
 export type Section<T> = { items: T[]; error: string | null; stale: boolean; fetched_at: string | null }

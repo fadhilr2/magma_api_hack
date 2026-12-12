@@ -20,3 +20,6 @@ const TIME = new Intl.DateTimeFormat('id-ID', {
 export function formatTime(iso: string | null | undefined): string {
   return iso ? TIME.format(new Date(iso)) : '-'
 }
+
+/** MAGMA volcano level number → its official term. */
+export const LEVEL_TERM: Record<number, string> = { 1: 'Level I (Normal)', 2: 'Level II (Waspada)', 3: 'Level III (Siaga)', 4: 'Level IV (Awas)' }

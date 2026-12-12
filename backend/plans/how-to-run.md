@@ -147,6 +147,12 @@ uv run uvicorn app.main:app              # in backend/: the console is now at ht
 
 The backend serves `frontend/dist` whenever it exists (`FRONTEND_DIST` overrides the folder); delete `dist` to go back to API only.
 
+Everything runs from the console now (FE1–FE4). Order for a fresh database, as operator:
+1. **Wilayah:** province, regency, watched volcano(es), Pusdalops contact.
+2. **Desa:** add each village post with coordinates; zones are fetched from MAGMA.
+3. **Simulasi** (or wait for the watcher) → a draft → submit → as koordinator approve → send → **Penerimaan**.
+4. **Sistem:** MAGMA token, daily quota, watcher jobs, recent MAGMA calls.
+
 ## Help
 
 Add `--help` to any script to list its commands, e.g. `uv run python scripts/watcher.py --help`.
