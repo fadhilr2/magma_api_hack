@@ -2,8 +2,9 @@
 # (Bali handbook §3.7.4: unfamiliar terms come with definitions). The block never
 # rewrites the PVMBG recommendation.
 #
-# Only terms the sources define. Definitions are word for word; Markdown bold and
-# LaTeX ("$\pm 6\text{ km}$" -> "±6 km") were turned into plain text.
+# Only terms the sources define. Definitions are word for word from the PDF
+# (checked against its pages on 2026-12-13), including its spacing ("kawasan,yaitu :");
+# the PDF's line breaks and list layout are joined into one line.
 #
 # Matching: `patterns` are regular expressions, matched case-sensitively against
 # the recommendation and description. A level term is always included for the
@@ -13,11 +14,11 @@ sources:
   bali_5_3:
     citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
     table: "Tabel 5.3 Tingkat Kewaspadaan Masyarakat (Status Gunung Api), kolom Penjelasan"
-    checked: false
+    checked: true  # compared with the PDF on 2026-12-13
   bali_5_4:
     citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
     table: "Tabel 5.4 Penjelasan mengenai Kawasan Rawan Bencana (KRB)"
-    checked: false
+    checked: true  # compared with the PDF on 2026-12-13
   bali_istilah:
     citation: "BPBD Provinsi Bali (2023), Buku Panduan Personil UPTD Pengendalian Bencana Daerah BPBD Provinsi Bali, Edisi Kedua"
     table: "Daftar Istilah Kunci"
@@ -50,15 +51,15 @@ terms:
   - term: "KRB III"
     patterns: ['\bKRB\s*III\b', 'Kawasan Rawan Bencana\s*III\b']
     source: bali_5_4
-    definition: "Kawasan yang sangat berpotensi terlanda awan panas, aliran lava, guguran lava, lontaran batu (pijar), dan/atau gas beracun. Kawasan ini meliputi daerah puncak dan sekitarnya hingga lereng bawah, radius ±6 km."
+    definition: "KRB III adalah kawasan yang sangat berpotensi terlanda awan panas, aliran lava, guguran lava, lontaran batu (pijar), dan/atau gas beracun. Kawasan ini meliputi daerah puncak dan sekitarnya hingga lereng bawah, radius ± 6 km."
   - term: "KRB II"
     patterns: ['\bKRB\s*II\b', 'Kawasan Rawan Bencana\s*II\b']
     source: bali_5_4
-    definition: "Kawasan yang berpotensi sedang untuk terlanda awan panas, aliran lava, guguran lava, lontaran batu (pijar), hujan abu lebat, hujan lumpur panas, gas vulkanik berbahaya, dan/atau air dengan keasaman tinggi, radius pelamparan diperkirakan mencapai 9 km dari pusat erupsi. Dibagi menjadi dua bagian: a) Kawasan rawan terhadap awan panas, aliran lava, guguran lava, dan aliran lahar. b) Kawasan rawan terhadap hujan abu (lebat) dan lontaran batu (pijar)."
+    definition: "KRB II merupakan kawasan yang berpotensi sedang untuk terlanda awan panas, aliran lava, guguran lava, lontaran batu (pijar), hujan abu lebat, hujan lumpur panas, gas vulkanik berbahaya, dan/atau air dengan keasaman tinggi, radius pelamparan diperkirakan mencapai 9 km dari pusat erupsi. Kawasan ini dibagi menjadi dua bagian, yaitu : a) Kawasan rawan terhadap awan panas, aliran lava, guguran lava, dan aliran lahar. b) Kawasan rawan terhadap hujan abu (lebat) dan lontaran batu (pijar)"
   - term: "KRB I"
     patterns: ['\bKRB\s*I\b', 'Kawasan Rawan Bencana\s*I\b']
     source: bali_5_4
-    definition: "Kawasan yang berpotensi terlanda lahar, tertimpa material jatuhan berupa hujan abu, dan/atau air dengan keasaman tinggi, radius pelamparan diperkirakan mencapai 12 km dari pusat erupsi. Jika erupsi makin membesar, kawasan ini rawan dilanda awan panas. Dibedakan menjadi 2 kawasan: a) Kawasan rawan terhadap lahar (sepanjang lembah dan bantaran sungai, terutama hulu dan puncak). b) Kawasan rawan terhadap lontaran batu dan hujan abu."
+    definition: "KRB I adalah kawasan yang berpotensi terlanda lahar, tertimpa material jatuhan berupa hujan abu, dan/atau air dengan keasaman tinggi, radius pelamparan diperkirakan mencapai 12 km dari pusat erupsi. Jika erupsi makin membesar, kawasan ini rawan dilanda awan panas. KRB I dibedakan menjadi 2 kawasan,yaitu : a) Kawasan rawan terhadap lahar. Kawasan ini terletak di sepanjang lembah dan bantaran sungai, terutama hulu dan puncak. b) Kawasan rawan terhadap lontaran batu dan hujan abu."
 
   - term: "BPBD"
     patterns: ['\bBPBD\b']
