@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     app_secret: SecretStr = Field(min_length=32)
     public_base_url: str = "http://localhost:8000"
     database_path: Path = Path("./data/app.db")
+    # Built operator console, served at / when it exists (npm run build in frontend/).
+    frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
 
     # Seeded console accounts (created on start when missing; see app/auth/service.py)
     seed_operator_username: str = "operator"

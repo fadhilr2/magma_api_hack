@@ -25,6 +25,7 @@ def settings(tmp_path):
         _env_file=None,
         app_secret="test-secret-" + "x" * 40,
         database_path=tmp_path / "test.db",
+        frontend_dist=tmp_path / "no-console",  # tests never serve the real build
         magma_app_id=None,
         magma_secret_key=None,
         watcher_enabled=False,

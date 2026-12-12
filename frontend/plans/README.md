@@ -1,0 +1,33 @@
+# Frontend plans
+
+One plan per phase of `docs/frontend-phases.md`, named `phase-FEn-<slug>.md`. Same rules as `backend/plans/README.md`: write the plan before coding, record changes under Deviations, and at close fill in Result.
+
+Running the console: `backend/plans/how-to-run.md`, section "Console".
+
+## Template
+
+```markdown
+# FEn: <name>
+
+> **Status:** Planned | In progress | Done, <date>
+> **References:** docs/frontend-phases.md FEn
+
+## Context
+## Scope
+## Design
+## Manual check
+Steps in the browser, with the expected result.
+## Exit
+## Deviations
+## Result
+Typecheck/build, backend tests, manual-check outcome, what is carried forward.
+```
+
+## Index
+
+| Phase | Plan | Status |
+|---|---|---|
+| FE1 | [phase-FE1-skeleton.md](phase-FE1-skeleton.md) | Done |
+| FE2 | Inbox, draft view, workflow, simulation | Planned |
+| FE3 | Verification, outputs, receipts | Planned |
+| FE4 | Area, villages, system | Planned |

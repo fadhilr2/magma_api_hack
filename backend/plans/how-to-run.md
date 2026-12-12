@@ -129,6 +129,24 @@ uv run python scripts/users.py list     # accounts and their active sessions
 uv run python scripts/users.py reseed   # after changing a SEED_*_PASSWORD: reset both accounts and log them out
 ```
 
+## Console (frontend, from FE1)
+
+Two terminals, for development (the page reloads as you edit):
+
+```sh
+uv run uvicorn app.main:app --reload     # in backend/
+npm run dev                              # in frontend/, then open http://localhost:5173
+```
+
+Vite forwards `/api` and `/r` to `:8000`. For the demo, build once and use only the backend:
+
+```sh
+npm run build                            # in frontend/: writes frontend/dist
+uv run uvicorn app.main:app              # in backend/: the console is now at http://localhost:8000/
+```
+
+The backend serves `frontend/dist` whenever it exists (`FRONTEND_DIST` overrides the folder); delete `dist` to go back to API only.
+
 ## Help
 
 Add `--help` to any script to list its commands, e.g. `uv run python scripts/watcher.py --help`.

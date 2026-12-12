@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import Depends, FastAPI
 
+from app import frontend
 from app.api import (
     errors,
     routes_auth,
@@ -105,6 +106,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_villages.router, dependencies=any_user)  # changes check operator
     # Village receipt pages: no login; the random code is the key (docs/backend_architecture.md §10).
     app.include_router(public_routes.router)
+    # Last: the console's catch-all must not shadow any route above.
+    if frontend.install(app, settings.frontend_dist):
+        log.info("Serving the console from %s", settings.frontend_dist)
     return app
 
 
