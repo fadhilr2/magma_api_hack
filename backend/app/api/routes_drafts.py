@@ -12,6 +12,7 @@ from sqlmodel import Session, select
 
 from app.auth.deps import require_role
 from app.auth.service import CurrentUser
+from app.dissemination.service import receipt_summary
 from app.drafting.builder import DraftBuilder
 from app.models import Draft, DraftEvent, DraftLog, User
 from app.timeutil import as_utc
@@ -86,6 +87,8 @@ def draft_detail(db: Session, d: Draft) -> dict:
         # Once approved, the message is the frozen one (what the coordinator approved).
         "body": frozen["body"] if frozen else DraftBuilder.render_body(d.locked_json, d.editable_json),
         "body_frozen": bool(frozen),
+        # Villages reached so far (Phase 7); None until the draft is sent.
+        "receipts_summary": receipt_summary(db, d.id) if d.status == "sent" else None,
         "log": [
             {"action": x.action, "user": names.get(x.user_id) if x.user_id else "system",
              "from_status": x.from_status, "to_status": x.to_status, "version": x.version,
@@ -106,6 +109,16 @@ def _detail_response(request: Request, draft_id: int) -> dict:
 @router.get("/drafts/{draft_id}")
 def get_draft(request: Request, draft_id: int) -> dict:
     return _detail_response(request, draft_id)
+
+
+@router.get("/drafts/{draft_id}/receipts")
+def draft_receipts(request: Request, draft_id: int) -> dict:
+    """Per-village links and receipts of a sent draft; unconfirmed villages first."""
+    with Session(request.app.state.engine) as db:
+        d = db.get(Draft, draft_id)
+        if d is None:
+            raise HTTPException(404, "Draft not found")
+        return request.app.state.receipts.receipts(db, d)
 
 
 # --- workflow (Phase 5) --------------------------------------------------------

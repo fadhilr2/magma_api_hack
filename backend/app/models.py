@@ -211,3 +211,23 @@ class Village(SQLModel, table=True):
     active: bool = Field(default=True, index=True)
     created_at: datetime
     updated_at: datetime
+
+
+# --- Phase 7: receipts (F6) -----------------------------------------------------
+
+
+class Dissemination(SQLModel, table=True):
+    """One village's copy of a sent draft: its link code, frozen message and receipt."""
+
+    __tablename__ = "dissemination"
+
+    id: int | None = Field(default=None, primary_key=True)
+    draft_id: int = Field(foreign_key="draft.id", index=True)
+    village_id: int = Field(foreign_key="village.id", index=True)
+    village_name: str  # as it was when sent
+    code: str = Field(unique=True, index=True)  # secrets.token_urlsafe(8): the link /r/<code>
+    body: str  # the message this village sees, frozen at approval
+    sent_at: datetime
+    opened_at: datetime | None = None  # first open only
+    confirmed_at: datetime | None = None  # first "Diterima" only
+    confirmer_note: str | None = None

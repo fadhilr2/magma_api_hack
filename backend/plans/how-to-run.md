@@ -71,6 +71,10 @@ The zone lookup (`my-location`) is public: no token and no budget. Every new dra
 
 The watched volcanoes come from the saved area and apply at the next poll, without a restart. `WATCH_VOLCANO_CODES` is used only until the area is first saved.
 
+### Village links and receipts (from Phase 7)
+
+Sending a draft (`POST /api/drafts/{id}/send`) creates one link per selected village. `GET /api/drafts/{id}/receipts` lists them with who has opened and confirmed (unconfirmed first). Open a link in a private window to see the village's view: no login, one "Diterima" button. Links start with `PUBLIC_BASE_URL` from `.env` (default `http://localhost:8000`).
+
 `.env` is read only at start-up. After changing it (e.g. `WATCHER_ENABLED`, `WATCH_VOLCANO_CODES`), stop the server and start it again.
 
 ## Tests

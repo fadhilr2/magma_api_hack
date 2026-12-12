@@ -1,0 +1,22 @@
+{% extends "_layout.html" %}
+{% block title %}Pesan BPBD untuk {{ village_name }}{% endblock %}
+{% block content %}
+<h1>Pesan BPBD untuk {{ village_name }}</h1>
+{% if notice %}
+<p class="card notice" role="status">{{ notice }}</p>
+{% endif %}
+<div class="card">
+<pre class="message">{{ body }}</pre>
+</div>
+<p class="meta">Dikirim: {{ sent_label }}</p>
+{% if confirmed_label %}
+<p class="card">Sudah dikonfirmasi pada {{ confirmed_label }}.</p>
+{% else %}
+<form class="card" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="note">Catatan untuk BPBD (tidak wajib)</label>
+  <textarea id="note" name="note" rows="2" maxlength="{{ note_max }}"></textarea>
+  <button type="submit">Diterima</button>
+</form>
+{% endif %}
+{% endblock %}

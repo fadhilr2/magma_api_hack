@@ -83,7 +83,7 @@ def village_section(village: dict, subject_name: str | None, level: int | None) 
     return out
 
 
-def _glossary(locked: dict) -> list[dict]:
+def glossary_for_locked(locked: dict) -> list[dict]:
     texts = [locked.get("recommendation"), locked.get("description"),
              *(a.get("recommendation") for a in locked.get("attached_eruptions") or []),
              *(v.get("krb_label") for v in locked.get("villages") or [])]
@@ -179,7 +179,7 @@ class DraftBuilder:
             "villages": [village_section(v, p.get("subject_name"), level) for v in villages or []],
             "press_releases": [],  # Phase 8
         }
-        locked["glossary"] = _glossary(locked)
+        locked["glossary"] = glossary_for_locked(locked)
         return locked
 
     def attach(self, locked: dict, event: Event) -> dict:
@@ -199,7 +199,7 @@ class DraftBuilder:
         out["attached_eruptions"] = [*locked.get("attached_eruptions", []), entry]
         out["updated_at"] = now.isoformat()
         out["updated_label"] = format_local(now, tz)
-        out["glossary"] = _glossary(out)
+        out["glossary"] = glossary_for_locked(out)
         level = self.level_of(p) or locked.get("level")
         if level in NEXT_UPDATE:
             next_at = now + NEXT_UPDATE[level]

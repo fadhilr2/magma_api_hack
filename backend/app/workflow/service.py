@@ -9,7 +9,8 @@
 - Edits only in ``draft``/``returned``; each edit bumps ``version``. ``edit``
   and ``approve`` must name the current version, so approval covers exactly
   what the coordinator read.
-- Approval freezes the message (``outputs_json``); ``send`` uses the frozen one.
+- Approval freezes the message (``outputs_json``), including each village's
+  copy; ``send`` uses the frozen ones and creates the village links.
 - Every action writes ``draft_log`` in the same transaction.
 - Nothing here runs on its own: every transition is a user's call (C5).
 """
@@ -20,6 +21,7 @@ from sqlalchemy.engine import Engine
 from sqlmodel import Session
 
 from app.auth.service import CurrentUser
+from app.dissemination.service import create_for_send, village_bodies
 from app.drafting.builder import DraftBuilder
 from app.hazards.volcano import VolcanoAdapter
 from app.localise import service as localise
@@ -162,6 +164,8 @@ class WorkflowService:
             draft.outputs_json = {
                 "version": draft.version,
                 "body": self.builder.render_body(draft.locked_json, draft.editable_json),
+                # What each village's link will show (Phase 7): frozen with the approval.
+                "village_bodies": village_bodies(draft.locked_json, draft.editable_json),
                 "frozen_at": now.isoformat(),
             }
             draft.approved_version = draft.version
@@ -179,7 +183,7 @@ class WorkflowService:
             return self._finish(db, draft, "return", user, rule, note=note)
 
     def send(self, draft_id: int, user: CurrentUser) -> Draft:
-        """Mark the approved (frozen) message as sent. Village links come in Phase 7."""
+        """Mark the approved (frozen) message as sent and create each selected village's link."""
         with Session(self.engine) as db:
             draft = self._load(db, draft_id)
             rule = self._check("send", draft, user)
@@ -187,7 +191,8 @@ class WorkflowService:
                 raise Conflict("No frozen message for the approved version")
             draft.sent_at = self._clock()
             draft.sent_by = user.id
-            return self._finish(db, draft, "send", user, rule)
+            links = create_for_send(db, draft, draft.sent_at)  # same transaction as the status change
+            return self._finish(db, draft, "send", user, rule, note=f"{len(links)} tautan desa")
 
     async def rebuild(self, draft_id: int, user: CurrentUser) -> Draft:
         """Fetch the draft's source again and rebuild the locked part (new version, back to draft)."""

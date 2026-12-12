@@ -23,11 +23,13 @@ from app.auth.deps import current_user, require_role, require_xrw
 from app.auth.service import AuthService
 from app.config import Settings, get_settings
 from app.db import create_tables, make_engine
+from app.dissemination.service import ReceiptService
 from app.drafting.builder import DraftBuilder
 from app.drafting.service import DraftService
 from app.localise.area import AreaService
 from app.localise.service import VillageService
 from app.magma.client import MagmaClient
+from app.public import routes as public_routes
 from app.simulation.service import SimulationService
 from app.watcher.jobs import Watcher, register_jobs
 from app.workflow.service import WorkflowService
@@ -59,6 +61,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.workflow = WorkflowService(engine, builder, watcher.adapter, watcher.store)
         app.state.area = AreaService(engine, magma, settings)
         app.state.villages = VillageService(engine, magma)
+        app.state.receipts = ReceiptService(engine, settings.public_base_url)
+        app.state.receipt_limiter = public_routes.RateLimiter()
 
         scheduler = AsyncIOScheduler(job_defaults={"max_instances": 1, "coalesce": True})
         app.state.scheduler = scheduler
@@ -97,6 +101,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_simulation.router, dependencies=operator)
     app.include_router(routes_config.router, dependencies=any_user)  # PUT checks operator itself
     app.include_router(routes_villages.router, dependencies=any_user)  # changes check operator
+    # Village receipt pages: no login; the random code is the key (docs/backend_architecture.md §10).
+    app.include_router(public_routes.router)
     return app
 
 
