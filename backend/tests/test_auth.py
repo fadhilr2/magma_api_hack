@@ -14,7 +14,7 @@ from app.auth.service import (
     token_hash,
 )
 from app.models import User, UserSession
-from tests.conftest import PASSWORDS, TEST_BASE_URL, login
+from tests.conftest import PASSWORDS, login
 
 XRW = {"X-Requested-With": "XMLHttpRequest"}
 
@@ -190,8 +190,8 @@ def test_every_api_route_needs_a_session(client):
     checked = 0
     for path, ops in client.app.openapi()["paths"].items():
         if not path.startswith("/api") or path in ("/api/auth/login", "/api/auth/logout",
-                                                   "/api/auth/demo", "/api/auth/demo-login"):
-            # login (and demo login, 404 unless DEMO_LOGIN) is the way in;
+                                                   "/api/auth/demo-login"):
+            # login and demo login are the way in;
             # logout works without a session (204)
             continue
         url = re.sub(r"\{[^}]+\}", "1", path)
@@ -211,45 +211,28 @@ def test_coordinator_cannot_simulate(client):
     assert client.get("/api/health").status_code == 200
 
 
-# --- demo login (DEMO_LOGIN=true) ------------------------------------------------------------
+# --- demo login (one click, no password) -----------------------------------------------------
 
 
-def _demo_client(settings, on: bool):
-    from fastapi.testclient import TestClient
-
-    from app.main import create_app
-
-    c = TestClient(create_app(settings.model_copy(update={"demo_login": on})), base_url=TEST_BASE_URL)
+def test_demo_login_and_role_switch(client):
+    c = client
     c.headers["X-Requested-With"] = "XMLHttpRequest"
-    return c
+    r = c.post("/api/auth/demo-login", json={"role": "operator"})
+    assert r.status_code == 200 and r.json()["role"] == "operator"
+    old = c.cookies.get("session")
+    assert c.get("/api/auth/me").json()["role"] == "operator"
+
+    r = c.post("/api/auth/demo-login", json={"role": "coordinator"})  # switch
+    assert r.json()["role"] == "coordinator"
+    assert c.get("/api/auth/me").json()["role"] == "coordinator"
+    assert c.post("/api/simulation", json={"kind": "level_change", "code": "KRA"}).status_code == 403
+
+    c.cookies.set("session", old)  # the operator session was ended by the switch
+    assert c.get("/api/auth/me").status_code == 401
 
 
-def test_demo_login_is_off_by_default(client):
+def test_demo_login_rejects_unknown_role_and_needs_the_header(client):
     client.headers["X-Requested-With"] = "XMLHttpRequest"
-    assert client.get("/api/auth/demo").json() == {"enabled": False}
-    assert client.post("/api/auth/demo-login", json={"role": "operator"}).status_code == 404
-    assert client.get("/api/auth/me").status_code == 401
-
-
-def test_demo_login_and_role_switch(settings):
-    with _demo_client(settings, True) as c:
-        assert c.get("/api/auth/demo").json() == {"enabled": True}
-        r = c.post("/api/auth/demo-login", json={"role": "operator"})
-        assert r.status_code == 200 and r.json()["role"] == "operator"
-        old = c.cookies.get("session")
-        assert c.get("/api/auth/me").json()["role"] == "operator"
-
-        r = c.post("/api/auth/demo-login", json={"role": "coordinator"})  # switch
-        assert r.json()["role"] == "coordinator"
-        assert c.get("/api/auth/me").json()["role"] == "coordinator"
-        assert c.post("/api/simulation", json={"kind": "level_change", "code": "KRA"}).status_code == 403
-
-        c.cookies.set("session", old)  # the operator session was ended by the switch
-        assert c.get("/api/auth/me").status_code == 401
-
-
-def test_demo_login_rejects_unknown_role_and_needs_the_header(settings):
-    with _demo_client(settings, True) as c:
-        assert c.post("/api/auth/demo-login", json={"role": "admin"}).status_code == 422
-        del c.headers["X-Requested-With"]
-        assert c.post("/api/auth/demo-login", json={"role": "operator"}).status_code == 403
+    assert client.post("/api/auth/demo-login", json={"role": "admin"}).status_code == 422
+    del client.headers["X-Requested-With"]
+    assert client.post("/api/auth/demo-login", json={"role": "operator"}).status_code == 403

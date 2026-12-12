@@ -1,7 +1,7 @@
 """Console login (B4): POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me.
 
-With DEMO_LOGIN=true, also GET /api/auth/demo and POST /api/auth/demo-login
-(one click per role, for demos; 404 when off).
+Demo (hackathon judging): POST /api/auth/demo-login logs in as the seeded
+operator or koordinator without a password, so anyone with the link gets in.
 """
 
 from typing import Annotated, Literal
@@ -52,18 +52,10 @@ def login(request: Request, body: LoginRequest, response: Response) -> dict:
     return user.out()
 
 
-@router.get("/demo")
-def demo(request: Request) -> dict:
-    """Whether the login page shows the one-click demo buttons."""
-    return {"enabled": request.app.state.settings.demo_login}
-
-
 @router.post("/demo-login")
 def demo_login(request: Request, body: DemoLoginRequest, response: Response) -> dict:
     """Log in as the seeded account of a role; ends the caller's current session (role switch)."""
     auth = request.app.state.auth
-    if not auth.settings.demo_login:
-        raise HTTPException(404, "Not Found")
     try:
         user, token = auth.demo_login(body.role)
     except AuthError as exc:

@@ -41,9 +41,6 @@ class Settings(BaseSettings):
     # Browsers accept Secure cookies on http://localhost; set false only for
     # plain-HTTP hosts other than localhost.
     session_cookie_secure: bool = True
-    # Demo deployments only: the login page offers one-click login as each seeded
-    # account, and the header a role switch. Anyone who can open the site gets in.
-    demo_login: bool = False
 
     # Watcher
     watcher_enabled: bool = False

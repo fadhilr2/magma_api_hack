@@ -1,13 +1,12 @@
 import { type FormEvent, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError, messageFor } from '../api/client'
-import { useDemo, useDemoLogin, useLogin, useMe } from '../auth/session'
+import { useDemoLogin, useLogin, useMe } from '../auth/session'
 import { Button, ErrorLine } from '../components/ui'
 
 export default function Login() {
   const me = useMe()
   const login = useLogin()
-  const demo = useDemo()
   const demoLogin = useDemoLogin()
   const navigate = useNavigate()
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
@@ -61,8 +60,7 @@ export default function Login() {
         <Button type="submit" variant="primary" className="w-full" disabled={login.isPending}>
           {login.isPending ? 'Masuk…' : 'Masuk'}
         </Button>
-        {demo.data?.enabled && (
-          <div className="space-y-2 border-t border-gray-200 pt-4">
+        <div className="space-y-2 border-t border-gray-200 pt-4">
             <p className="text-sm text-gray-600">Mode demo: masuk tanpa kata sandi.</p>
             <div className="grid grid-cols-2 gap-2">
               {(['operator', 'coordinator'] as const).map((role) => (
@@ -77,8 +75,7 @@ export default function Login() {
               ))}
             </div>
             {demoLogin.isError && <ErrorLine>{messageFor(demoLogin.error)}</ErrorLine>}
-          </div>
-        )}
+        </div>
       </form>
     </main>
   )

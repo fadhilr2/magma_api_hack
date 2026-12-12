@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { useDemo, useDemoLogin, useLogout, useMe } from '../auth/session'
+import { useDemoLogin, useLogout, useMe } from '../auth/session'
 import ErrorBoundary from '../components/ErrorBoundary'
 import { Button } from '../components/ui'
 
@@ -24,7 +24,6 @@ const ROLE_LABEL = { operator: 'Operator', coordinator: 'Koordinator' }
 export default function Layout() {
   const me = useMe().data!
   const logout = useLogout()
-  const demo = useDemo()
   const switchRole = useDemoLogin()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -60,11 +59,9 @@ export default function Layout() {
               {me.display_name}{' '}
               <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">{ROLE_LABEL[me.role]}</span>
             </span>
-            {demo.data?.enabled && (
-              <Button onClick={doSwitch} disabled={switchRole.isPending} title="Mode demo">
-                {switchRole.isPending ? 'Berganti…' : `Ganti ke ${ROLE_LABEL[other]}`}
-              </Button>
-            )}
+            <Button onClick={doSwitch} disabled={switchRole.isPending}>
+              {switchRole.isPending ? 'Berganti…' : `Ganti ke ${ROLE_LABEL[other]}`}
+            </Button>
             <Button onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })} disabled={logout.isPending}>
               Keluar
             </Button>

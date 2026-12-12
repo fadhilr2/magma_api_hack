@@ -28,7 +28,7 @@ Every `/api` route except login needs a session. In `/docs`:
 
 Five wrong passwords for one username lock it for 15 minutes (429).
 
-**Demo login.** With `DEMO_LOGIN=true` in `.env`, the console's login page shows "Masuk sebagai Operator" and "Masuk sebagai Koordinator" (no password), and the header shows "Ganti ke Koordinator/Operator" to switch roles in one click (it stays on a draft page, so submit → switch → approve works). The seeded accounts must exist (their seed passwords set). Anyone who can open the site gets in: use it only for a demo deployment. Off, `POST /api/auth/demo-login` is 404.
+**Demo login (always on).** The console's login page shows "Masuk sebagai Operator" and "Masuk sebagai Koordinator" (no password), and the header shows "Ganti ke Koordinator/Operator" to switch roles in one click (it stays on a draft page, so submit → switch → approve works). The seeded accounts must exist (their seed passwords set). Anyone who can open the site gets in, by design for judging; the password form still works.
 
 ### Drafts (from Phase 4)
 

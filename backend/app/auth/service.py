@@ -174,9 +174,7 @@ class AuthService:
             return _current(user), self._open_session(db, user)
 
     def demo_login(self, role: str) -> tuple[CurrentUser, str]:
-        """Open a session for a seeded account without its password (DEMO_LOGIN only)."""
-        if not self.settings.demo_login:
-            raise AuthError("Demo login is off")
+        """Open a session for a seeded account without its password (one-click demo login)."""
         username = dict((r, u) for r, u, _ in self.seed_accounts()).get(role)
         with Session(self.engine) as db:
             user = db.exec(select(User).where(User.username == username, User.role == role)).first()
