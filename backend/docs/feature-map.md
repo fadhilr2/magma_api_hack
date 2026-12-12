@@ -3,7 +3,7 @@
 > Maps the feature list in `description.md` §5 (MVP, stretch, not doing) and the compliance constraints in §9 to the backend modules in `backend_architecture.md`. Features stay as written in `description.md`; this file only tracks where each one lives and how far it is.
 >
 > **Status values:** Not started · In progress · Done · Cut. Update the Status column as work lands.
-> **Phase** refers to `backend-phases.md` (one phase per feature, with modules and exit checks). Console screens are tentative until the frontend architecture is written.
+> **Phase** refers to `backend-phases.md` (one phase per feature, with modules and exit checks). Console screens follow `frontend/docs/frontend-phases.md`; "(FEn)" marks a screen that is built.
 
 ## Foundations
 
@@ -21,13 +21,13 @@ Not features on their own, but every feature depends on them.
 
 | ID | Feature | Backend modules | Console screen (tentative) | Phase | Status |
 |---|---|---|---|---|---|
-| F1 | Watcher (detect) | `watcher/`, `hazards/`, `magma/` | Inbox | 2 (volcano), 9 (landslide, earthquake) | In progress (volcano done) |
+| F1 | Watcher (detect) | `watcher/`, `hazards/`, `magma/` | Inbox (FE2) | 2 (volcano), 9 (landslide, earthquake) | In progress (volcano done) |
 | F2 | Verification panel | `api/` (verification endpoint), `magma/` (`volcano/visual`, `volcano/helicorder`, `press-release`) | Draft view, side panel | 8 | Done |
-| F3 | Draft generator | `drafting/` (builder, templates, reference tables, glossary), `hazards/` | Draft view | 4 | Done (volcano; other hazards in Phase 9; reference tables to check against PDFs) |
+| F3 | Draft generator | `drafting/` (builder, templates, reference tables, glossary), `hazards/` | Draft view (FE2) | 4 | Done (volcano; other hazards in Phase 9; reference tables to check against PDFs) |
 | F4 | Village localisation | `localise/`, `magma/` (`my-location`), `drafting/` (per-village sections) | Villages | 6 | Done |
-| F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue | 5 (workflow), 8 (outputs) | Done |
+| F5 | Approve → send, channel outputs | `workflow/`, `drafting/` (outputs), `auth/`, `api/` | Draft view, Approval queue (FE2; outputs in FE3) | 5 (workflow), 8 (outputs) | Done |
 | F6 | Receipt tracker | `dissemination/`, `public/`, `api/` | Receipts | 7 | Done |
-| F7 | Simulation mode | `simulation/`, `hazards/` (`replay()`) | Simulation | 2 | In progress (volcano done; other hazards in Phase 9) |
+| F7 | Simulation mode | `simulation/`, `hazards/` (`replay()`) | Simulation (FE2) | 2 | In progress (volcano done; other hazards in Phase 9) |
 
 **Cut order if late:** landslide and earthquake parts of F1 first (volcano + F2–F7 is still a complete demo).
 

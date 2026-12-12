@@ -28,6 +28,6 @@ Typecheck/build, backend tests, manual-check outcome, what is carried forward.
 | Phase | Plan | Status |
 |---|---|---|
 | FE1 | [phase-FE1-skeleton.md](phase-FE1-skeleton.md) | Done |
-| FE2 | Inbox, draft view, workflow, simulation | Planned |
+| FE2 | [phase-FE2-drafts.md](phase-FE2-drafts.md) | Done |
 | FE3 | Verification, outputs, receipts | Planned |
 | FE4 | Area, villages, system | Planned |

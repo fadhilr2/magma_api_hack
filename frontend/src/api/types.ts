@@ -23,3 +23,96 @@ export type Health = {
     last_failure: string | null
   }
 }
+
+export type Status = 'draft' | 'submitted' | 'returned' | 'approved' | 'sent'
+
+/** backend/app/api/routes_drafts.py draft_summary() */
+export type DraftSummary = {
+  id: number
+  status: Status
+  version: number
+  title: string | null
+  hazard: string
+  subtype: string
+  subject_code: string | null
+  level_label: string | null
+  simulated: boolean
+  new_data: boolean
+  attached_eruptions: number
+  created_at: string
+  updated_at: string
+}
+
+/** backend/app/drafting/builder.py village_section() */
+export type VillageSection = {
+  id: number
+  name: string
+  kecamatan: string | null
+  contact_label: string | null
+  zones_available: boolean
+  krb_label: string | null
+  other_krb: { label: string | null; volcano_name?: string } | null
+}
+
+/** backend/app/drafting/builder.py build_locked() (fields the console uses) */
+export type Locked = {
+  title: string
+  level_label: string | null
+  simulated: boolean
+  recommendation: string | null
+  event_time_label: string | null
+  source_url: string | null
+  issued_label: string | null
+  next_update_label: string | null
+  notes: string[]
+  attached_eruptions: unknown[]
+  level_tasks: { term: string; items: string[]; source: string } | null
+  villages: VillageSection[]
+}
+
+/** backend/app/drafting/builder.py default_editable() */
+export type Editable = {
+  pusdalops_contact: string
+  notes: string
+  village_notes: Record<string, string>
+  selected_village_ids: number[]
+}
+
+export type LogEntry = {
+  action: string
+  user: string | null
+  from_status: Status | null
+  to_status: Status | null
+  version: number
+  note: string | null
+  at: string
+}
+
+/** backend/app/api/routes_drafts.py draft_detail() */
+export type DraftDetail = DraftSummary & {
+  event_id: number
+  event_ids: number[]
+  new_data_note: string | null
+  approved_version: number | null
+  approved_by: string | null
+  approved_at: string | null
+  sent_at: string | null
+  sent_by: string | null
+  locked: Locked
+  editable: Editable
+  body: string
+  body_frozen: boolean
+  receipts_summary: { total: number; opened: number; confirmed: number } | null
+  log: LogEntry[]
+}
+
+/** backend/app/simulation/service.py candidates() */
+export type Candidate =
+  | { kind: 'level_change'; code: string; name: string; level: number | null; level_label: string | null; since: string | null; label: string }
+  | { kind: 'eruption'; code: string; name: string | null; ven_id: string; level_label: string | null; occurred: string; label: string }
+
+/** backend/app/localise/area.py AreaService.volcanoes() */
+export type Volcano = { code: string; name: string; level: number | null }
+
+/** backend/app/localise/area.py area_dict() (fields the console uses) */
+export type Area = { configured: boolean; volcano_codes: string[]; pusdalops_contact: string }

@@ -1,9 +1,12 @@
 import { Route, Routes } from 'react-router'
 import { RequireAuth, RequireRole } from './auth/guards'
+import DraftView from './pages/DraftView'
 import Health from './pages/Health'
+import Inbox from './pages/Inbox'
 import Layout from './pages/Layout'
 import Login from './pages/Login'
 import Placeholder from './pages/Placeholder'
+import Simulation from './pages/Simulation'
 
 export default function App() {
   return (
@@ -16,13 +19,13 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<Placeholder title="Kotak masuk" phase="FE2" what="Daftar draf peringatan." />} />
-        <Route path="drafts/:id" element={<Placeholder title="Draf" phase="FE2" what="Isi draf dan alur persetujuan." />} />
+        <Route index element={<Inbox />} />
+        <Route path="drafts/:id" element={<DraftView />} />
         <Route
           path="simulation"
           element={
             <RequireRole role="operator">
-              <Placeholder title="Simulasi" phase="FE2" what="Putar ulang kejadian MAGMA sebagai latihan." />
+              <Simulation />
             </RequireRole>
           }
         />
