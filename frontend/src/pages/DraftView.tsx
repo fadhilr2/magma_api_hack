@@ -181,7 +181,7 @@ function Tabs({ d }: { d: DraftDetail }) {
         <div role="tabpanel" className="mt-3 rounded-lg border border-gray-200 bg-white p-4">
           {open === 'verifikasi' && <VerificationTab id={d.id} />}
           {open === 'keluaran' && <OutputsTab id={d.id} />}
-          {open === 'penerimaan' && <ReceiptsTab id={d.id} villages={d.locked.villages} />}
+          {open === 'penerimaan' && <ReceiptsTab id={d.id} villages={d.locked.villages} log={d.log} />}
         </div>
       )}
     </section>

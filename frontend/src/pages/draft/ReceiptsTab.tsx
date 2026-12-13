@@ -1,14 +1,15 @@
 import { messageFor } from '../../api/client'
 import { useReceipts } from '../../api/drafts'
-import type { VillageSection } from '../../api/types'
+import type { LogEntry, VillageSection } from '../../api/types'
 import CopyButton from '../../components/CopyButton'
 import { ErrorLine } from '../../components/ui'
 import { formatTime } from '../../lib/format'
+import ReceiptLoop from './ReceiptLoop'
 
 const linkBtn =
   'inline-flex min-h-10 items-center rounded-md border border-gray-300 bg-white px-4 text-sm font-medium text-gray-800 hover:bg-gray-50'
 
-export default function ReceiptsTab({ id, villages }: { id: number; villages: VillageSection[] }) {
+export default function ReceiptsTab({ id, villages, log }: { id: number; villages: VillageSection[]; log: LogEntry[] }) {
   const q = useReceipts(id, true)
   if (q.isPending) return <p className="text-gray-500">Memuat…</p>
   if (q.isError) return <ErrorLine>{messageFor(q.error)}</ErrorLine>
@@ -23,7 +24,7 @@ export default function ReceiptsTab({ id, villages }: { id: number; villages: Vi
           <b>
             {r.confirmed} dari {r.total} desa
           </b>{' '}
-          sudah konfirmasi <span className="text-sm text-gray-500">· {r.opened} sudah membuka tautan</span>
+          sudah konfirmasi <span className="text-sm text-gray-500" title="Pratinjau tautan di WhatsApp juga bisa tercatat sebagai dibuka">· {r.opened} tautan tercatat dibuka</span>
         </p>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full bg-green-600" style={{ width: `${pct}%` }} />
@@ -32,6 +33,8 @@ export default function ReceiptsTab({ id, villages }: { id: number; villages: Vi
           Dikirim {formatTime(r.sent_at)}. Diperbarui otomatis tiap 15 detik. Desa yang belum konfirmasi perlu dihubungi lewat telepon.
         </p>
       </div>
+
+      <ReceiptLoop log={log} r={r} now={q.dataUpdatedAt} />
 
       <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
         {r.villages.map((v) => (
