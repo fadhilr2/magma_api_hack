@@ -158,3 +158,32 @@ Everything runs from the console now (FE1–FE4). Order for a fresh database, as
 ## Help
 
 Add `--help` to any script to list its commands, e.g. `uv run python scripts/watcher.py --help`.
+
+## Deploy (Railway, Phase 10)
+
+One image (`Dockerfile` at the repo root) builds the console and runs the backend; `railway.toml` tells Railway to use it. The deployed app starts with an **empty database**: local `data/` and `.env` never leave the laptop (`.dockerignore`, `.gitignore`).
+
+**Once, in the Railway dashboard:**
+
+1. https://railway.com → log in with GitHub → **New Project** → **Deploy from GitHub repo** → `magma_api_hack` (grant access to the repo if asked). The first build starts; it may fail until the variables are set.
+2. Service → **Settings** → **Region**: Southeast Asia (Singapore).
+3. Add a **volume** (`Ctrl+K` → "Volume", or right-click the canvas) to this service, mount path **`/data`**. Railway may ask to upgrade to the Hobby plan here.
+4. Service → **Settings** → **Networking** → **Generate Domain**. If asked for a port, use the one in the deploy log line "Uvicorn running on http://0.0.0.0:<port>".
+5. Service → **Variables** → **Raw Editor**, paste and fill in, then **Deploy**:
+   ```
+   MAGMA_APP_ID=<same as local .env>
+   MAGMA_SECRET_KEY=<same as local .env>
+   APP_SECRET=<new: uv run python -c "import secrets; print(secrets.token_urlsafe(48))">
+   PUBLIC_BASE_URL=https://<the generated domain>
+   SEED_OPERATOR_PASSWORD=<at least 8 characters>
+   SEED_COORDINATOR_PASSWORD=<at least 8 characters>
+   SESSION_COOKIE_SECURE=true
+   WATCHER_ENABLED=true
+   WATCH_VOLCANO_CODES=<codes, until the area is saved>
+   TZ_DISPLAY=Asia/Jakarta
+   ```
+   `DATABASE_PATH` and `FRONTEND_DIST` are already set in the image. Without the seed passwords, demo login fails.
+
+**Check after each deploy:** the deploy log shows "Serving the console from /app/frontend/dist" and "Uvicorn running"; the domain opens the login page; **Sistem** shows a MAGMA token. Every push to `main` redeploys.
+
+While the deployed watcher runs, keep the local server's watcher off (`WATCHER_ENABLED=false` in local `.env`): both share one MAGMA app_id, so one login per hour and 5,000 calls a day.

@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import Depends, FastAPI
 
-from app import frontend
+from app import frontend, security_headers
 from app.api import (
     errors,
     routes_auth,
@@ -93,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     errors.install(app)
+    security_headers.install(app, https=settings.session_cookie_secure)
     # Every console route needs a session; state-changing calls also need
     # X-Requested-With (docs/backend_architecture.md §12, §13).
     any_user = [Depends(require_xrw), Depends(current_user)]

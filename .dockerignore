@@ -1,0 +1,12 @@
+# Never in the image: secrets, local database, installed packages, build output.
+**/.env
+**/.env.*
+!**/.env.example
+backend/data/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/node_modules/
+frontend/dist/
+.git/
+.claude/
