@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { messageFor } from '../api/client'
-import { useVillageAction, useVillages } from '../api/setup'
+import { useArea, useCities, useDistricts, useProvinces, useVillageAction, useVillages } from '../api/setup'
 import type { Village, VillageFields } from '../api/types'
 import { useMe } from '../auth/session'
 import { Button, ErrorLine, PageTitle } from '../components/ui'
@@ -185,10 +185,7 @@ function VillageForm({ village, onDone, onCancel }: { village?: Village; onDone:
           <span className="text-gray-700">Nama desa/kelurahan</span>
           <input required maxLength={100} value={f.name} onChange={(e) => set('name', e.target.value)} className={input} />
         </label>
-        <label className="block text-sm">
-          <span className="text-gray-700">Kecamatan</span>
-          <input maxLength={100} value={f.kecamatan} onChange={(e) => set('kecamatan', e.target.value)} className={input} />
-        </label>
+        <KecamatanField value={f.kecamatan} onChange={(v) => set('kecamatan', v)} />
         <label className="block text-sm">
           <span className="text-gray-700">Lintang (latitude)</span>
           <input required inputMode="decimal" placeholder="-7.5407" value={f.lat} onChange={(e) => setLat(e.target.value)} className={input} />
@@ -231,5 +228,109 @@ function VillageForm({ village, onDone, onCancel }: { village?: Village; onDone:
       </div>
       {action.isError && <ErrorLine>{messageFor(action.error)}</ErrorLine>}
     </form>
+  )
+}
+
+
+/** MAGMA names are upper case: "NGLUWAR" -> "Ngluwar", "MUNGKID (KOTA)" -> "Mungkid (Kota)". */
+const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s(\-/])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase())
+
+/**
+ * Kecamatan: a searchable list from MAGMA for the saved regency, or for another
+ * regency when the effect reaches past it. Free text still works.
+ */
+function KecamatanField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const area = useArea().data
+  const [outside, setOutside] = useState(false)
+  const [provinceId, setProvinceId] = useState('')
+  const [cityId, setCityId] = useState('')
+  const provinces = useProvinces(outside)
+  const cities = useCities(outside ? provinceId || null : null)
+  const sourceCity = outside ? cityId || null : (area?.city_id ?? null)
+  const districts = useDistricts(sourceCity)
+  const sourceName = outside ? cities.data?.find((c) => c.id === cityId)?.name : area?.city_name
+
+  function openOutside() {
+    setProvinceId(area?.province_id ?? '')
+    setCityId('')
+    setOutside(true)
+  }
+
+  return (
+    <div className="text-sm">
+      <label className="block">
+        <span className="text-gray-700">Kecamatan</span>
+        <input
+          list="kecamatan-options"
+          maxLength={100}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={districts.data ? 'Ketik untuk mencari…' : undefined}
+          className={input}
+        />
+      </label>
+      <datalist id="kecamatan-options">
+        {districts.data?.map((d) => (
+          <option key={d.id} value={titleCase(d.name)} />
+        ))}
+      </datalist>
+      <span className="text-xs text-gray-500">
+        {districts.isPending && sourceCity
+          ? 'Memuat daftar kecamatan…'
+          : districts.isError
+            ? `Daftar kecamatan tidak dapat dimuat: ${messageFor(districts.error)}. Ketik manual.`
+            : sourceName
+              ? `Daftar kecamatan ${titleCase(sourceName)} (MAGMA).`
+              : outside
+                ? 'Pilih provinsi dan kabupaten/kota.'
+                : 'Simpan Wilayah dulu untuk daftar kecamatan, atau ketik manual.'}{' '}
+        {outside ? (
+          <button type="button" onClick={() => setOutside(false)} className="text-blue-700 hover:underline">
+            {area?.city_name ? `Kembali ke ${titleCase(area.city_name)}` : 'Tutup'}
+          </button>
+        ) : (
+          <button type="button" onClick={openOutside} className="text-blue-700 hover:underline">
+            Kecamatan di luar kabupaten
+          </button>
+        )}
+      </span>
+      {outside && (
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <select
+            aria-label="Provinsi"
+            value={provinceId}
+            onChange={(e) => {
+              setProvinceId(e.target.value)
+              setCityId('')
+            }}
+            className={input}
+            disabled={!provinces.data}
+          >
+            <option value="">{provinces.isPending ? 'Memuat…' : 'Pilih provinsi'}</option>
+            {provinces.data?.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Kabupaten/Kota"
+            value={cityId}
+            onChange={(e) => setCityId(e.target.value)}
+            className={input}
+            disabled={!cities.data}
+          >
+            <option value="">{!provinceId ? 'Pilih provinsi dulu' : cities.isPending ? 'Memuat…' : 'Pilih kabupaten/kota'}</option>
+            {cities.data
+              ?.filter((c) => c.id !== area?.city_id)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+          </select>
+        </div>
+      )}
+    </div>
   )
 }

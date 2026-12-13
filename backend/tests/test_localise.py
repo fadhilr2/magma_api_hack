@@ -55,6 +55,8 @@ def api(mocked_magma, cfg):  # noqa: F811
     mocked_magma.get(MY_LOCATION_URL).mock(side_effect=my_location)
     mocked_magma.get(f"{V2}/area/provinces").mock(return_value=httpx.Response(200, json=PROVINCES))
     mocked_magma.get(f"{V2}/area/provinces/11/cities").mock(return_value=httpx.Response(200, json=CITIES))
+    mocked_magma.get(f"{V2}/area/cities/1107/districts").mock(
+        return_value=httpx.Response(200, json=load_fixture("area_cities_id_districts__200.json")))
     with TestClient(create_app(cfg), base_url=TEST_BASE_URL) as c:
         login(c, "operator")
         c.mocked = mocked_magma
@@ -258,6 +260,8 @@ def test_reference_lists(api):
     kra = next(v for v in api.get("/api/ref/volcanoes").json() if v["code"] == "KRA")
     assert kra["name"] == "Anak Krakatau"
     assert kra["province_ids"] == ["18"] and kra["province"] == "Lampung"
+    assert {"id": "1107062", "name": "ARONGAN LAMBALEK"} in api.get("/api/ref/cities/1107/districts").json()
+    assert api.get("/api/ref/cities/abc/districts").status_code == 422
 
 
 @pytest.mark.parametrize("text,names", [

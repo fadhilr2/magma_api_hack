@@ -56,6 +56,11 @@ async def cities(request: Request, province_id: Annotated[str, Path(pattern=r"^\
     return await request.app.state.area.cities(province_id)
 
 
+@router.get("/ref/cities/{city_id}/districts")
+async def districts(request: Request, city_id: Annotated[str, Path(pattern=r"^\d{1,6}$")]) -> list[dict]:
+    return await request.app.state.area.districts(city_id)
+
+
 @router.get("/ref/volcanoes")
 async def volcanoes(request: Request) -> list[dict]:
     return await request.app.state.area.volcanoes()

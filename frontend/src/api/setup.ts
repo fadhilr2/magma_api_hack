@@ -22,6 +22,16 @@ export function useCities(provinceId: string | null) {
   })
 }
 
+/** Kecamatan of a regency or city (MAGMA has no desa list). */
+export function useDistricts(cityId: string | null) {
+  return useQuery({
+    queryKey: ['districts', cityId],
+    queryFn: () => api<Region[]>(`/api/ref/cities/${cityId}/districts`),
+    enabled: !!cityId,
+    staleTime: DAY,
+  })
+}
+
 export function useVolcanoes() {
   return useQuery({ queryKey: ['volcanoes'], queryFn: () => api<Volcano[]>('/api/ref/volcanoes'), staleTime: 60 * 60_000 })
 }

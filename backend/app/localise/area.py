@@ -90,6 +90,11 @@ class AreaService:
         resp = await self.magma.get(f"area/provinces/{province_id}/cities", ttl=TTL_REFERENCE, priority=True)
         return list(resp.data.get("data") or [])
 
+    async def districts(self, city_id: str) -> list[dict]:
+        """Kecamatan of a regency or city: MAGMA's area data goes no deeper (no desa list)."""
+        resp = await self.magma.get(f"area/cities/{city_id}/districts", ttl=TTL_REFERENCE, priority=True)
+        return list(resp.data.get("data") or [])
+
     async def volcanoes(self) -> list[dict]:
         resp = await self.magma.get("volcano/list", ttl=TTL_REFERENCE, priority=True)
         try:
