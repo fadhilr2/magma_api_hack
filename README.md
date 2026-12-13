@@ -9,7 +9,7 @@ Karya tim **Scott Pilgrim vs. My GPA** untuk MAGMA API Hackathon 2026.
 
 > Data: **MAGMA Indonesia, PVMBG**. Relay Peringatan **bukan kanal peringatan resmi PVMBG**. Aplikasi ini hanya menyiapkan draf dari data PVMBG untuk disetujui manusia di BPBD; aplikasi tidak menerbitkan, mengubah, atau memprakirakan status gunung api.
 
-![Kotak masuk Relay Peringatan](docs/img/kotak-masuk.png)
+![Halaman draf Relay Peringatan: rekomendasi PVMBG apa adanya, tombol ajukan untuk persetujuan, dan desa penerima beserta zona KRB-nya](docs/img/draf.png)
 
 ## Daftar isi
 
