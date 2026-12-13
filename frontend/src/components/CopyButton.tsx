@@ -14,8 +14,8 @@ export default function CopyButton({ text, label = 'Salin' }: { text: string; la
     setTimeout(() => setState('idle'), 2500)
   }
   return (
-    <Button onClick={copy}>
-      {state === 'done' ? 'Tersalin ✓' : state === 'failed' ? 'Gagal, salin manual' : label}
+    <Button icon={state === 'done' ? 'check' : 'copy'} onClick={copy}>
+      {state === 'done' ? 'Tersalin' : state === 'failed' ? 'Gagal, salin manual' : label}
     </Button>
   )
 }

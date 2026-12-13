@@ -6,7 +6,7 @@ import Health from './pages/Health'
 import Inbox from './pages/Inbox'
 import Layout from './pages/Layout'
 import Login from './pages/Login'
-import Placeholder from './pages/Placeholder'
+import NotFound from './pages/NotFound'
 import Simulation from './pages/Simulation'
 import Villages from './pages/Villages'
 
@@ -34,7 +34,7 @@ export default function App() {
         <Route path="villages" element={<Villages />} />
         <Route path="area" element={<Area />} />
         <Route path="health" element={<Health />} />
-        <Route path="*" element={<Placeholder title="Halaman tidak ditemukan" phase="-" what="Periksa alamatnya." />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )

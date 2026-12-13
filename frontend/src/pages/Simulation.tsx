@@ -18,7 +18,7 @@ export default function Simulation() {
   const [tab, setTab] = useState<Tab>('volcano')
   return (
     <>
-      <PageTitle>Simulasi</PageTitle>
+      <PageTitle icon="replay">Simulasi</PageTitle>
       <p className="mb-4 max-w-2xl text-sm text-gray-600">
         Putar ulang kejadian MAGMA yang sudah lewat untuk latihan atau demo. Hasilnya draf berlabel <b>SIMULASI</b> yang
         melewati alur yang sama (ajukan, setujui, kirim) dan tidak pernah terkirim otomatis.
@@ -73,7 +73,7 @@ function FollowUpSimulation({ hazard }: { hazard: 'ground_movement' | 'earthquak
             Seluruh Indonesia (bukan hanya wilayah ini)
           </label>
         )}
-        <Button variant="primary" className="ml-auto" disabled={candidates.isFetching} onClick={() => setLoaded(query)}>
+        <Button variant="primary" icon="search" className="ml-auto" disabled={candidates.isFetching} onClick={() => setLoaded(query)}>
           {candidates.isFetching ? 'Memuat…' : 'Muat kejadian'}
         </Button>
       </div>
@@ -108,7 +108,7 @@ function FollowUpSimulation({ hazard }: { hazard: 'ground_movement' | 'earthquak
                     </div>
                   )}
                 </div>
-                <Button onClick={() => replay.mutate(c)} disabled={replay.isPending}>
+                <Button icon="replay" onClick={() => replay.mutate(c)} disabled={replay.isPending}>
                   {replay.isPending && replay.variables === c ? 'Memutar…' : 'Putar ulang'}
                 </Button>
               </li>
@@ -165,7 +165,7 @@ function VolcanoSimulation() {
             ))}
           </select>
         </label>
-        <Button variant="primary" disabled={!code || candidates.isFetching} onClick={() => setLoadedCode(code)}>
+        <Button variant="primary" icon="search" disabled={!code || candidates.isFetching} onClick={() => setLoadedCode(code)}>
           {candidates.isFetching ? 'Memuat…' : 'Muat kejadian'}
         </Button>
       </div>
@@ -212,7 +212,7 @@ function Group({
                     {c.kind === 'eruption' ? ` · ${c.occurred}` : c.since ? ` · sejak ${c.since}` : ''}
                   </div>
                 </div>
-                <Button onClick={() => replay.mutate(c)} disabled={replay.isPending}>
+                <Button icon="replay" onClick={() => replay.mutate(c)} disabled={replay.isPending}>
                   {busy ? 'Memutar…' : 'Putar ulang'}
                 </Button>
               </li>

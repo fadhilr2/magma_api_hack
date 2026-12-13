@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router'
 import { messageFor } from '../api/client'
 import { type AreaInput, useArea, useCities, useProvinces, useSaveArea, useVolcanoes } from '../api/setup'
 import type { Area as AreaT, Volcano } from '../api/types'
@@ -14,16 +15,17 @@ export default function Area() {
   const area = useArea()
   return (
     <>
-      <PageTitle>Wilayah</PageTitle>
+      <PageTitle icon="pin">Wilayah</PageTitle>
       <p className="mb-4 max-w-2xl text-sm text-gray-600">
         Wilayah kerja BPBD dan gunung api yang dipantau. Perubahan berlaku untuk draf baru dan pemantauan berikutnya; draf yang sudah ada tidak berubah.
       </p>
       {area.isPending && <p className="text-gray-500">Memuat…</p>}
       {area.isError && <ErrorLine>{messageFor(area.error)}</ErrorLine>}
       {area.data && !area.data.configured && (
-        <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Wilayah belum diatur. Sementara ini gunung yang dipantau diambil dari <code>WATCH_VOLCANO_CODES</code> di .env:{' '}
-          {area.data.volcano_codes.join(', ') || '-'}.
+        <p className="mb-4 max-w-2xl rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {role === 'operator'
+            ? 'Wilayah belum diatur. Pilih provinsi, kabupaten/kota dan gunung api yang dipantau, lalu simpan.'
+            : 'Wilayah belum diatur oleh operator.'}
         </p>
       )}
       {/* The form starts from the saved area; after a save it already holds what was saved. */}
@@ -186,16 +188,23 @@ function AreaForm({ area }: { area: AreaT }) {
             onChange={(e) => set('eq_radius_km', Number(e.target.value))}
             className={input}
           />
-          <span className="text-xs text-gray-500">Untuk pemantauan gempa (tahap berikut).</span>
+          <span className="text-xs text-gray-500">Draf gempa diberi catatan jika episentrum lebih jauh dari ini dari semua desa.</span>
         </label>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="primary" disabled={save.isPending || form.volcano_codes.length === 0}>
+        <Button type="submit" variant="primary" icon="save" disabled={save.isPending || form.volcano_codes.length === 0}>
           {save.isPending ? 'Menyimpan…' : 'Simpan'}
         </Button>
         {form.volcano_codes.length === 0 && <span className="text-sm text-amber-700">Pilih minimal satu gunung api.</span>}
-        {save.isSuccess && <span className="text-sm text-green-700">Tersimpan.</span>}
+        {save.isSuccess && (
+          <span className="text-sm text-green-700">
+            Tersimpan.{' '}
+            <Link to="/villages" className="font-medium text-sky-700 hover:underline">
+              Lanjut ke Desa →
+            </Link>
+          </span>
+        )}
       </div>
       {save.isError && <ErrorLine>{messageFor(save.error)}</ErrorLine>}
     </form>

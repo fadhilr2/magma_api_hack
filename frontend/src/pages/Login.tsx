@@ -57,7 +57,7 @@ export default function Login() {
           />
         </label>
         {error && <ErrorLine>{error}</ErrorLine>}
-        <Button type="submit" variant="primary" className="w-full" disabled={login.isPending}>
+        <Button type="submit" variant="primary" icon="login" className="w-full" disabled={login.isPending}>
           {login.isPending ? 'Masuk…' : 'Masuk'}
         </Button>
         <div className="space-y-2 border-t border-gray-200 pt-4">
@@ -67,6 +67,7 @@ export default function Login() {
                 <Button
                   key={role}
                   type="button"
+                  icon={role === 'operator' ? 'user' : 'approve'}
                   disabled={demoLogin.isPending}
                   onClick={() => demoLogin.mutate(role, { onSuccess: () => navigate(from, { replace: true }) })}
                 >

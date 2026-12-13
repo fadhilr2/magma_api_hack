@@ -5,6 +5,7 @@ import { type DraftAction, useDraft, useDraftAction } from '../api/drafts'
 import type { DraftDetail, Editable, RefSource, Role } from '../api/types'
 import { useMe } from '../auth/session'
 import { StatusBadge } from '../components/draft'
+import Icon, { type IconName } from '../components/Icon'
 import { STATUS_LABEL, formatTime } from '../lib/format'
 import { Button, ErrorLine, SimBadge } from '../components/ui'
 import OutputsTab from './draft/OutputsTab'
@@ -138,10 +139,10 @@ type TabKey = 'verifikasi' | 'keluaran' | 'penerimaan'
 function Tabs({ d }: { d: DraftDetail }) {
   const [params, setParams] = useSearchParams()
   const sent = d.status === 'sent'
-  const tabs: { key: TabKey; label: string; hint: string }[] = [
-    { key: 'verifikasi', label: 'Verifikasi', hint: 'Kamera, seismograf, siaran pers' },
-    { key: 'keluaran', label: 'Keluaran', hint: 'WhatsApp, media sosial, pengeras suara, cetak' },
-    ...(sent ? [{ key: 'penerimaan' as const, label: 'Penerimaan', hint: 'Desa yang sudah konfirmasi' }] : []),
+  const tabs: { key: TabKey; label: string; hint: string; icon: IconName }[] = [
+    { key: 'verifikasi', label: 'Verifikasi', hint: 'Kamera, seismograf, siaran pers', icon: 'eye' },
+    { key: 'keluaran', label: 'Keluaran', hint: 'WhatsApp, media sosial, pengeras suara, cetak', icon: 'megaphone' },
+    ...(sent ? [{ key: 'penerimaan' as const, label: 'Penerimaan', hint: 'Desa yang sudah konfirmasi', icon: 'receipt' as const }] : []),
   ]
   const asked = params.get('tab') as TabKey | null
   const open = tabs.some((t) => t.key === asked) ? asked : sent && !params.has('tab') ? 'penerimaan' : null
@@ -166,7 +167,8 @@ function Tabs({ d }: { d: DraftDetail }) {
               onClick={() => select(active ? null : t.key)}
               className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left shadow-sm transition-colors ${active ? 'border-sky-600 bg-sky-50 ring-1 ring-sky-600' : 'border-gray-300 bg-white hover:border-sky-500 hover:bg-sky-50'}`}
             >
-              <span className="min-w-0">
+              <Icon name={t.icon} className={`h-6 w-6 ${active ? 'text-sky-700' : 'text-gray-500'}`} />
+              <span className="mr-auto min-w-0">
                 <span className={`block font-semibold ${active ? 'text-sky-900' : 'text-gray-900'}`}>{t.label}</span>
                 <span className="block text-xs text-gray-600">{t.hint}</span>
               </span>
@@ -246,6 +248,7 @@ function Actions({ d, role, dirty }: { d: DraftDetail; role: Role; dirty: boolea
         <Button
           key="submit"
           variant="primary"
+          icon="submit"
           onClick={() => run({ type: 'submit' })}
           disabled={action.isPending || dirty}
           title={dirty ? 'Simpan perubahan dulu' : undefined}
@@ -255,22 +258,22 @@ function Actions({ d, role, dirty }: { d: DraftDetail; role: Role; dirty: boolea
       )
     if (d.status === 'approved')
       buttons.push(
-        <Button key="send" variant="primary" onClick={() => setPending('send')} disabled={action.isPending}>
+        <Button key="send" variant="primary" icon="send" onClick={() => setPending('send')} disabled={action.isPending}>
           Kirim
         </Button>,
       )
     if (d.status !== 'sent')
       buttons.push(
-        <Button key="rebuild" onClick={() => setPending('rebuild')} disabled={action.isPending}>
+        <Button key="rebuild" icon="refresh" onClick={() => setPending('rebuild')} disabled={action.isPending}>
           Bangun ulang
         </Button>,
       )
   } else if (d.status === 'submitted') {
     buttons.push(
-      <Button key="approve" variant="primary" onClick={() => run({ type: 'approve', version: d.version })} disabled={action.isPending}>
+      <Button key="approve" variant="primary" icon="check" onClick={() => run({ type: 'approve', version: d.version })} disabled={action.isPending}>
         Setujui versi {d.version}
       </Button>,
-      <Button key="return" onClick={() => setPending('return')} disabled={action.isPending}>
+      <Button key="return" icon="undo" onClick={() => setPending('return')} disabled={action.isPending}>
         Kembalikan
       </Button>,
     )
@@ -325,10 +328,10 @@ function Actions({ d, role, dirty }: { d: DraftDetail; role: Role; dirty: boolea
             />
           </label>
           <div className="flex gap-2">
-            <Button variant="danger" disabled={!note.trim() || action.isPending} onClick={() => run({ type: 'return', note: note.trim() })}>
+            <Button variant="danger" icon="undo" disabled={!note.trim() || action.isPending} onClick={() => run({ type: 'return', note: note.trim() })}>
               Kembalikan ke operator
             </Button>
-            <Button onClick={() => setPending(null)}>Batal</Button>
+            <Button icon="close" onClick={() => setPending(null)}>Batal</Button>
           </div>
         </div>
       )}
@@ -346,10 +349,10 @@ function Confirm(props: { text: string; yes: string; busy: boolean; onYes: () =>
     <div className="mt-3 space-y-2 border-t border-gray-100 pt-3 text-sm">
       <p className="text-gray-800">{props.text}</p>
       <div className="flex gap-2">
-        <Button variant="primary" onClick={props.onYes} disabled={props.busy}>
+        <Button variant="primary" icon="check" onClick={props.onYes} disabled={props.busy}>
           {props.busy ? 'Memproses…' : props.yes}
         </Button>
-        <Button onClick={props.onNo} disabled={props.busy}>
+        <Button icon="close" onClick={props.onNo} disabled={props.busy}>
           Batal
         </Button>
       </div>
@@ -463,12 +466,12 @@ function OperatorForm({
 
       {editing && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" variant="primary" disabled={!dirty || action.isPending}>
+          <Button type="submit" variant="primary" icon="save" disabled={!dirty || action.isPending}>
             {action.isPending ? 'Menyimpan…' : 'Simpan'}
           </Button>
           {dirty && (
             <>
-              <Button onClick={() => setForm(d.editable)} disabled={action.isPending}>
+              <Button icon="undo" onClick={() => setForm(d.editable)} disabled={action.isPending}>
                 Batalkan perubahan
               </Button>
               <span className="text-sm text-amber-700">Belum disimpan; simpan sebelum mengajukan.</span>

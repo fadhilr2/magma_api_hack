@@ -9,7 +9,7 @@ const STATUS: Record<HealthT['magma']['status'], [string, string]> = {
   ok: ['Terhubung', 'text-green-700'],
   degraded: ['Terganggu (memakai data cache)', 'text-amber-700'],
   unavailable: ['Tidak tersedia', 'text-red-700'],
-  not_configured: ['Kredensial MAGMA belum diisi di .env', 'text-red-700'],
+  not_configured: ['Kredensial MAGMA belum diatur di server', 'text-red-700'],
 }
 
 const JOB_LABEL: Record<string, string> = {
@@ -22,8 +22,9 @@ export default function Health() {
   return (
     <>
       <PageTitle
+        icon="pulse"
         aside={
-          <Button onClick={() => q.refetch()} disabled={q.isFetching}>
+          <Button icon="refresh" onClick={() => q.refetch()} disabled={q.isFetching}>
             {q.isFetching ? 'Memuat…' : 'Muat ulang'}
           </Button>
         }
@@ -91,7 +92,7 @@ function Body({ h }: { h: HealthT }) {
 
       <Card title="Pemantau otomatis">
         <Row k="Status">
-          {h.watcher.enabled ? (h.watcher.running ? <span className="text-green-700">Berjalan</span> : <span className="text-red-700">Tidak berjalan</span>) : 'Dimatikan (WATCHER_ENABLED=false)'}
+          {h.watcher.enabled ? (h.watcher.running ? <span className="text-green-700">Berjalan</span> : <span className="text-red-700">Tidak berjalan</span>) : 'Dimatikan'}
         </Row>
         <Row k="Gunung dipantau">{h.watcher.watched_codes.join(', ') || '-'}</Row>
         {jobs.length > 0 ? (

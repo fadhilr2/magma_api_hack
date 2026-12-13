@@ -19,7 +19,7 @@ export default function VerificationTab({ id }: { id: number }) {
             ? `Periksa kejadian ${v.subject_name ? `G. ${v.subject_name}` : ''} sebelum mengajukan. Gambar dimuat langsung dari server MAGMA.`
             : 'Periksa laporan PVMBG di MAGMA sebelum mengajukan. Kamera, seismograf dan siaran pers hanya tersedia untuk gunung api.'}
         </p>
-        <Button onClick={() => q.refetch()} disabled={q.isFetching} className="ml-auto">
+        <Button icon="refresh" onClick={() => q.refetch()} disabled={q.isFetching} className="ml-auto">
           {q.isFetching ? 'Memuat…' : 'Muat ulang'}
         </Button>
       </div>

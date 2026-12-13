@@ -35,7 +35,7 @@ export default function Inbox() {
 
   return (
     <>
-      <PageTitle>{role === 'operator' ? 'Kotak masuk' : 'Persetujuan'}</PageTitle>
+      <PageTitle icon={role === 'operator' ? 'inbox' : 'approve'}>{role === 'operator' ? 'Kotak masuk' : 'Persetujuan'}</PageTitle>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {tabs.map((t) => (
           <button

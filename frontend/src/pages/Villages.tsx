@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react'
+import { Link } from 'react-router'
 import { messageFor } from '../api/client'
 import { useArea, useCities, useDesa, useDistricts, useProvinces, useVillageAction, useVillages } from '../api/setup'
 import type { Village, VillageFields } from '../api/types'
@@ -21,6 +22,7 @@ export default function Villages() {
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [notice, setNotice] = useState<Notice>(null)
   const villages = useVillages(showInactive)
+  const area = useArea()
 
   const done = (v: Village) => {
     setEditing(null)
@@ -30,10 +32,11 @@ export default function Villages() {
   return (
     <>
       <PageTitle
+        icon="home"
         aside={
           operator &&
           editing !== 'new' && (
-            <Button variant="primary" onClick={() => (setEditing('new'), setNotice(null))}>
+            <Button variant="primary" icon="plus" onClick={() => (setEditing('new'), setNotice(null))}>
               Tambah desa
             </Button>
           )
@@ -45,6 +48,16 @@ export default function Villages() {
         Pos desa/kelurahan penerima peringatan. Zona bahaya tiap titik diambil dari MAGMA saat disimpan. Desa disalin ke setiap draf baru; draf yang
         sudah ada memakai daftar lamanya sampai dibangun ulang.
       </p>
+
+      {area.data && !area.data.configured && (
+        <p className="mb-4 max-w-2xl rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {operator ? 'Simpan Wilayah dulu' : 'Wilayah belum diatur oleh operator'}: kabupaten/kota di sana menentukan daftar kecamatan dan desa di
+          halaman ini.{' '}
+          <Link to="/area" className="font-medium text-sky-700 hover:underline">
+            Ke Wilayah →
+          </Link>
+        </p>
+      )}
 
       {notice && (
         <div className={`mb-4 rounded-md px-3 py-2 text-sm ${notice.warnings.length ? 'bg-amber-50 text-amber-900' : 'bg-green-50 text-green-800'}`}>
@@ -114,13 +127,13 @@ function Row({ v, operator, onEdit, onDone }: { v: Village; operator: boolean; o
         </div>
         {operator && v.active && (
           <div className="flex flex-wrap gap-2">
-            <Button onClick={onEdit} disabled={action.isPending}>
+            <Button icon="edit" onClick={onEdit} disabled={action.isPending}>
               Ubah
             </Button>
-            <Button onClick={() => action.mutate({ type: 'refresh', id: v.id }, { onSuccess: onDone })} disabled={action.isPending}>
+            <Button icon="refresh" onClick={() => action.mutate({ type: 'refresh', id: v.id }, { onSuccess: onDone })} disabled={action.isPending}>
               {action.isPending && action.variables?.type === 'refresh' ? 'Memperbarui…' : 'Perbarui zona'}
             </Button>
-            <Button onClick={() => setConfirm(true)} disabled={action.isPending}>
+            <Button icon="ban" onClick={() => setConfirm(true)} disabled={action.isPending}>
               Nonaktifkan
             </Button>
           </div>
@@ -129,10 +142,10 @@ function Row({ v, operator, onEdit, onDone }: { v: Village; operator: boolean; o
       {confirm && (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3 text-sm">
           <span className="text-gray-800">Nonaktifkan {v.name}? Draf baru tidak menyertakannya; pesan yang sudah terkirim tetap tercatat.</span>
-          <Button variant="danger" disabled={action.isPending} onClick={() => action.mutate({ type: 'deactivate', id: v.id }, { onSuccess: () => setConfirm(false) })}>
+          <Button variant="danger" icon="ban" disabled={action.isPending} onClick={() => action.mutate({ type: 'deactivate', id: v.id }, { onSuccess: () => setConfirm(false) })}>
             Ya, nonaktifkan
           </Button>
-          <Button onClick={() => setConfirm(false)}>Batal</Button>
+          <Button icon="close" onClick={() => setConfirm(false)}>Batal</Button>
         </div>
       )}
       {action.isError && (
@@ -222,10 +235,10 @@ function VillageForm({ village, onDone, onCancel }: { village?: Village; onDone:
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" variant="primary" disabled={action.isPending || latBad || lngBad}>
+        <Button type="submit" variant="primary" icon="save" disabled={action.isPending || latBad || lngBad}>
           {action.isPending ? 'Menyimpan dan mengambil zona…' : 'Simpan'}
         </Button>
-        <Button onClick={onCancel} disabled={action.isPending}>
+        <Button icon="close" onClick={onCancel} disabled={action.isPending}>
           Batal
         </Button>
       </div>

@@ -1,21 +1,22 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useDemoLogin, useLogout, useMe } from '../auth/session'
 import ErrorBoundary from '../components/ErrorBoundary'
-import NavIcon, { type IconName } from '../components/NavIcon'
+import Icon, { type IconName } from '../components/Icon'
 import { Button } from '../components/ui'
 
+// Setup order: Wilayah first (it sets the kecamatan and desa lists), then Desa.
 const NAV: Record<'operator' | 'coordinator', { to: string; label: string; icon: IconName }[]> = {
   operator: [
     { to: '/', label: 'Kotak masuk', icon: 'inbox' },
     { to: '/simulation', label: 'Simulasi', icon: 'replay' },
-    { to: '/villages', label: 'Desa', icon: 'home' },
     { to: '/area', label: 'Wilayah', icon: 'pin' },
+    { to: '/villages', label: 'Desa', icon: 'home' },
     { to: '/health', label: 'Sistem', icon: 'pulse' },
   ],
   coordinator: [
     { to: '/', label: 'Persetujuan', icon: 'approve' },
-    { to: '/villages', label: 'Desa', icon: 'home' },
     { to: '/area', label: 'Wilayah', icon: 'pin' },
+    { to: '/villages', label: 'Desa', icon: 'home' },
     { to: '/health', label: 'Sistem', icon: 'pulse' },
   ],
 }
@@ -51,7 +52,7 @@ export default function Layout() {
                   `inline-flex items-center gap-1.5 rounded-md px-3 py-2 ${isActive ? 'bg-sky-50 font-medium text-sky-800' : 'text-gray-600 hover:bg-gray-100'}`
                 }
               >
-                <NavIcon name={n.icon} />
+                <Icon name={n.icon} />
                 {n.label}
               </NavLink>
             ))}
@@ -61,10 +62,10 @@ export default function Layout() {
               {me.display_name}{' '}
               <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">{ROLE_LABEL[me.role]}</span>
             </span>
-            <Button onClick={doSwitch} disabled={switchRole.isPending}>
+            <Button icon="switch" onClick={doSwitch} disabled={switchRole.isPending}>
               {switchRole.isPending ? 'Berganti…' : `Ganti ke ${ROLE_LABEL[other]}`}
             </Button>
-            <Button onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })} disabled={logout.isPending}>
+            <Button icon="logout" onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })} disabled={logout.isPending}>
               Keluar
             </Button>
           </div>
