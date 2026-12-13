@@ -76,6 +76,7 @@ function Workspace({ d, role }: { d: DraftDetail; role: Role }) {
           <pre className="rounded-lg border border-gray-200 bg-white p-4 font-sans text-sm leading-relaxed break-words whitespace-pre-wrap text-gray-900">
             {d.body}
           </pre>
+          <Tabs d={d} />
           <div className="mt-4 space-y-2">
             {d.locked.notes.length > 0 && (
               <Fold title={`Catatan sistem (${d.locked.notes.length})`} open>
@@ -125,15 +126,15 @@ function Workspace({ d, role }: { d: DraftDetail; role: Role }) {
           <OperatorForm d={d} editing={editing} form={form} setForm={setForm} changes={changes} />
         </section>
       </div>
-
-      <Tabs d={d} />
     </>
   )
 }
 
 type TabKey = 'verifikasi' | 'keluaran' | 'penerimaan'
 
-/** Tabs under the draft; the open one is in the URL (?tab=…). Nothing loads until a tab is opened. */
+/** Panels right under the message (message → verification → outputs), shown as cards so they
+ *  read as clickable; the open one is in the URL (?tab=…). Clicking the open card closes it.
+ *  Nothing loads until a panel is opened. */
 function Tabs({ d }: { d: DraftDetail }) {
   const [params, setParams] = useSearchParams()
   const sent = d.status === 'sent'
@@ -151,28 +152,38 @@ function Tabs({ d }: { d: DraftDetail }) {
     }, { replace: true })
 
   return (
-    <section className="mt-8">
-      <div role="tablist" className="flex flex-wrap gap-1 border-b border-gray-200">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={open === t.key}
-            onClick={() => select(open === t.key ? null : t.key)}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm ${open === t.key ? 'border-sky-700 font-medium text-sky-800' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
-          >
-            {t.label}
-            <span className="ml-2 hidden text-xs text-gray-400 sm:inline">{t.hint}</span>
-          </button>
-        ))}
+    <section className="mt-4">
+      <div role="tablist" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        {tabs.map((t) => {
+          const active = open === t.key
+          return (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-expanded={active}
+              onClick={() => select(active ? null : t.key)}
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left shadow-sm transition-colors ${active ? 'border-sky-600 bg-sky-50 ring-1 ring-sky-600' : 'border-gray-300 bg-white hover:border-sky-500 hover:bg-sky-50'}`}
+            >
+              <span className="min-w-0">
+                <span className={`block font-semibold ${active ? 'text-sky-900' : 'text-gray-900'}`}>{t.label}</span>
+                <span className="block text-xs text-gray-600">{t.hint}</span>
+              </span>
+              <span aria-hidden className={`shrink-0 text-lg ${active ? 'text-sky-700' : 'text-gray-400'}`}>
+                {active ? '▴' : '▾'}
+              </span>
+            </button>
+          )
+        })}
       </div>
-      <div role="tabpanel" className="pt-4">
-        {open === 'verifikasi' && <VerificationTab id={d.id} />}
-        {open === 'keluaran' && <OutputsTab id={d.id} />}
-        {open === 'penerimaan' && <ReceiptsTab id={d.id} villages={d.locked.villages} />}
-        {!open && <p className="text-sm text-gray-500">Pilih tab di atas. Verifikasi mengambil data langsung dari MAGMA.</p>}
-      </div>
+      {open && (
+        <div role="tabpanel" className="mt-3 rounded-lg border border-gray-200 bg-white p-4">
+          {open === 'verifikasi' && <VerificationTab id={d.id} />}
+          {open === 'keluaran' && <OutputsTab id={d.id} />}
+          {open === 'penerimaan' && <ReceiptsTab id={d.id} villages={d.locked.villages} />}
+        </div>
+      )}
     </section>
   )
 }
