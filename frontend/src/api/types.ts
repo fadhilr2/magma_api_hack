@@ -171,6 +171,9 @@ export type Area = {
 /** MAGMA area lists (GET /api/ref/provinces, /api/ref/provinces/{id}/cities) */
 export type Region = { id: string; name: string }
 
+/** backend/app/localise/wilayah.py: a desa and its centre point (null when the source has none) */
+export type DesaPoint = { name: string; lat: number | null; lng: number | null }
+
 /** backend/app/localise/service.py parse_zones() */
 export type Zones = {
   provinsi: string | null

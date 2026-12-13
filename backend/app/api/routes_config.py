@@ -1,15 +1,17 @@
 """Area setup (B5) and MAGMA reference lists for its dropdowns.
 
-Reading: any logged-in role. Saving the area: operator.
+Reading: any logged-in role. Saving the area: operator. The desa list comes
+from emsifa, not MAGMA (app/localise/wilayah.py).
 """
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Request
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.auth.deps import require_role
 from app.auth.service import CurrentUser
+from app.localise.wilayah import SOURCE, WilayahUnavailable
 
 router = APIRouter(prefix="/api", tags=["area"])
 
@@ -59,6 +61,21 @@ async def cities(request: Request, province_id: Annotated[str, Path(pattern=r"^\
 @router.get("/ref/cities/{city_id}/districts")
 async def districts(request: Request, city_id: Annotated[str, Path(pattern=r"^\d{1,6}$")]) -> list[dict]:
     return await request.app.state.area.districts(city_id)
+
+
+@router.get("/ref/desa")
+async def desa(
+    request: Request,
+    province_id: Annotated[str, Query(pattern=r"^\d{1,4}$")],
+    city_name: Annotated[str, Query(min_length=1, max_length=100)],
+    kecamatan: Annotated[str, Query(min_length=1, max_length=100)],
+) -> dict:
+    """Desa of a kecamatan with their centre points, from emsifa (MAGMA has no desa list)."""
+    try:
+        villages = await request.app.state.wilayah.villages(province_id, city_name, kecamatan)
+    except WilayahUnavailable:
+        raise HTTPException(503, "Daftar desa tidak tersedia saat ini; isi nama dan koordinat secara manual.") from None
+    return {"villages": villages, "source": SOURCE}
 
 
 @router.get("/ref/volcanoes")

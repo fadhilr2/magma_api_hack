@@ -3,6 +3,7 @@ import { messageFor } from '../api/client'
 import { type AreaInput, useArea, useCities, useProvinces, useSaveArea, useVolcanoes } from '../api/setup'
 import type { Area as AreaT, Volcano } from '../api/types'
 import { useMe } from '../auth/session'
+import SearchSelect from '../components/SearchSelect'
 import { Button, ErrorLine, PageTitle } from '../components/ui'
 import { LEVEL_TERM, formatTime } from '../lib/format'
 
@@ -95,34 +96,35 @@ function AreaForm({ area }: { area: AreaT }) {
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-5 rounded-lg border border-gray-200 bg-white p-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="text-gray-700">Provinsi</span>
-          <select
+        <div className="text-sm">
+          <SearchSelect
+            label="Provinsi"
             required
+            allowCustom={false}
             value={form.province_id}
-            onChange={(e) => setForm((x) => ({ ...x, province_id: e.target.value, city_id: '' }))}
-            className={input}
+            options={provinces.data?.map((p) => ({ value: p.id, label: p.name })) ?? []}
+            onChange={(id) => {
+              save.reset()
+              setForm((x) => ({ ...x, province_id: id, city_id: x.province_id === id ? x.city_id : '' }))
+            }}
+            loading={provinces.isPending}
             disabled={!provinces.data}
-          >
-            <option value="">{provinces.isPending ? 'Memuat…' : 'Pilih provinsi'}</option>
-            {provinces.data?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm">
-          <span className="text-gray-700">Kabupaten/Kota</span>
-          <select required value={form.city_id} onChange={(e) => set('city_id', e.target.value)} className={input} disabled={!cities.data}>
-            <option value="">{!form.province_id ? 'Pilih provinsi dulu' : cities.isPending ? 'Memuat…' : 'Pilih kabupaten/kota'}</option>
-            {cities.data?.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            placeholder={provinces.isPending ? 'Memuat…' : 'Pilih provinsi'}
+          />
+        </div>
+        <div className="text-sm">
+          <SearchSelect
+            label="Kabupaten/Kota"
+            required
+            allowCustom={false}
+            value={form.city_id}
+            options={cities.data?.map((c) => ({ value: c.id, label: c.name })) ?? []}
+            onChange={(id) => set('city_id', id)}
+            loading={cities.isPending}
+            disabled={!cities.data}
+            placeholder={!form.province_id ? 'Pilih provinsi dulu' : cities.isPending ? 'Memuat…' : 'Pilih kabupaten/kota'}
+          />
+        </div>
       </div>
       {(provinces.isError || cities.isError) && <ErrorLine>{messageFor(provinces.error ?? cities.error)}</ErrorLine>}
 

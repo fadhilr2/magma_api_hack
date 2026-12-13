@@ -30,6 +30,7 @@ from app.drafting.service import DraftService
 from app.drafting.verification import VerificationService
 from app.localise.area import AreaService
 from app.localise.service import VillageService
+from app.localise.wilayah import WilayahClient
 from app.magma.client import MagmaClient
 from app.public import routes as public_routes
 from app.simulation.service import SimulationService
@@ -63,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.workflow = WorkflowService(engine, builder, watcher.adapters, watcher.store)
         app.state.area = AreaService(engine, magma, settings)
         app.state.villages = VillageService(engine, magma)
+        app.state.wilayah = WilayahClient()
         app.state.receipts = ReceiptService(engine, settings.public_base_url)
         app.state.verification = VerificationService(magma)
         app.state.receipt_limiter = public_routes.RateLimiter()
@@ -84,6 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if scheduler.running:
                 scheduler.shutdown(wait=False)
             await app.state.magma.aclose()
+            await app.state.wilayah.aclose()
             engine.dispose()
 
     app = FastAPI(

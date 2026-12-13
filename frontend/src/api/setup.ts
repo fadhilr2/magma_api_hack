@@ -1,7 +1,7 @@
 // Area, MAGMA reference lists and village posts (backend routes_config.py, routes_villages.py).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
-import type { Area, Region, Village, VillageFields, Volcano } from './types'
+import type { Area, DesaPoint, Region, Village, VillageFields, Volcano } from './types'
 
 const DAY = 24 * 60 * 60_000
 
@@ -29,6 +29,19 @@ export function useDistricts(cityId: string | null) {
     queryFn: () => api<Region[]>(`/api/ref/cities/${cityId}/districts`),
     enabled: !!cityId,
     staleTime: DAY,
+  })
+}
+
+/** Desa of a kecamatan with centre points, from emsifa via the backend; names as MAGMA gives them. */
+export function useDesa(provinceId: string | null, cityName: string | null, kecamatan: string | null) {
+  const ready = !!(provinceId && cityName && kecamatan)
+  const q = new URLSearchParams({ province_id: provinceId ?? '', city_name: cityName ?? '', kecamatan: kecamatan ?? '' })
+  return useQuery({
+    queryKey: ['desa', provinceId, cityName, kecamatan],
+    queryFn: () => api<{ villages: DesaPoint[]; source: string }>(`/api/ref/desa?${q}`),
+    enabled: ready,
+    staleTime: DAY,
+    retry: false, // on failure the form falls back to typing at once
   })
 }
 

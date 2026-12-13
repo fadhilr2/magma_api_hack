@@ -1,9 +1,10 @@
 import { type FormEvent, useState } from 'react'
 import { messageFor } from '../api/client'
-import { useArea, useCities, useDistricts, useProvinces, useVillageAction, useVillages } from '../api/setup'
+import { useArea, useCities, useDesa, useDistricts, useProvinces, useVillageAction, useVillages } from '../api/setup'
 import type { Village, VillageFields } from '../api/types'
 import { useMe } from '../auth/session'
 import { Button, ErrorLine, PageTitle } from '../components/ui'
+import SearchSelect from '../components/SearchSelect'
 import ZoneChips from '../components/ZoneChips'
 import { formatTime } from '../lib/format'
 
@@ -181,11 +182,13 @@ function VillageForm({ village, onDone, onCancel }: { village?: Village; onDone:
     <form onSubmit={submit} className="mb-4 space-y-3 rounded-lg border border-sky-200 bg-white p-4">
       <h2 className="font-semibold text-gray-900">{village ? `Ubah ${village.name}` : 'Tambah desa'}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          <span className="text-gray-700">Nama desa/kelurahan</span>
-          <input required maxLength={100} value={f.name} onChange={(e) => set('name', e.target.value)} className={input} />
-        </label>
-        <KecamatanField value={f.kecamatan} onChange={(v) => set('kecamatan', v)} />
+        <PlaceFields
+          name={f.name}
+          kecamatan={f.kecamatan}
+          onName={(v) => set('name', v)}
+          onKecamatan={(v) => set('kecamatan', v)}
+          onPoint={(lat, lng) => setF((x) => ({ ...x, lat: String(lat), lng: String(lng) }))}
+        />
         <label className="block text-sm">
           <span className="text-gray-700">Lintang (latitude)</span>
           <input required inputMode="decimal" placeholder="-7.5407" value={f.lat} onChange={(e) => setLat(e.target.value)} className={input} />
@@ -236,19 +239,31 @@ function VillageForm({ village, onDone, onCancel }: { village?: Village; onDone:
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s(\-/])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase())
 
 /**
- * Kecamatan: a searchable list from MAGMA for the saved regency, or for another
- * regency when the effect reaches past it. Free text still works.
+ * Kecamatan and desa, each a searchable list with free text still allowed.
+ * Kecamatan: MAGMA's list for the saved regency, or another regency when the
+ * effect reaches past it. Desa: from emsifa for the chosen kecamatan; picking one
+ * fills in its centre point. Without a list, both are typed as before.
  */
-function KecamatanField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function PlaceFields({ name, kecamatan, onName, onKecamatan, onPoint }: {
+  name: string
+  kecamatan: string
+  onName: (v: string) => void
+  onKecamatan: (v: string) => void
+  onPoint: (lat: number, lng: number) => void
+}) {
   const area = useArea().data
   const [outside, setOutside] = useState(false)
   const [provinceId, setProvinceId] = useState('')
   const [cityId, setCityId] = useState('')
+  const [filledFrom, setFilledFrom] = useState<string | null>(null)
   const provinces = useProvinces(outside)
   const cities = useCities(outside ? provinceId || null : null)
   const sourceCity = outside ? cityId || null : (area?.city_id ?? null)
+  const sourceProvince = outside ? provinceId || null : (area?.province_id ?? null)
+  const sourceName = (outside ? cities.data?.find((c) => c.id === cityId)?.name : area?.city_name) ?? null
   const districts = useDistricts(sourceCity)
-  const sourceName = outside ? cities.data?.find((c) => c.id === cityId)?.name : area?.city_name
+  const chosenKec = districts.data?.find((d) => d.name === kecamatan.trim().toUpperCase())
+  const desa = useDesa(sourceProvince, sourceName, chosenKec?.name ?? null)
 
   function openOutside() {
     setProvinceId(area?.province_id ?? '')
@@ -256,81 +271,105 @@ function KecamatanField({ value, onChange }: { value: string; onChange: (v: stri
     setOutside(true)
   }
 
+  function pickName(v: string) {
+    onName(v)
+    const hit = desa.data?.villages.find((x) => x.name.toLowerCase() === v.trim().toLowerCase())
+    if (hit && hit.lat !== null && hit.lng !== null) {
+      onPoint(hit.lat, hit.lng)
+      setFilledFrom(hit.name)
+    } else {
+      setFilledFrom(null)
+    }
+  }
+
+  const desaHint = !chosenKec
+    ? 'Pilih kecamatan dari daftar untuk melihat desanya, atau ketik manual.'
+    : desa.isPending
+      ? 'Memuat daftar desa…'
+      : desa.isError
+        ? 'Daftar desa tidak tersedia saat ini; ketik nama dan koordinat manual.'
+        : desa.data.villages.length === 0
+          ? 'Desa kecamatan ini tidak ditemukan di data wilayah; ketik manual.'
+          : `${desa.data.villages.length} desa di Kec. ${titleCase(chosenKec.name)}. ${desa.data.source}.`
+
   return (
-    <div className="text-sm">
-      <label className="block">
-        <span className="text-gray-700">Kecamatan</span>
-        <input
-          list="kecamatan-options"
-          maxLength={100}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={districts.data ? 'Ketik untuk mencari…' : undefined}
-          className={input}
+    <>
+      <div className="text-sm">
+        <SearchSelect
+          label="Kecamatan"
+          value={kecamatan}
+          options={districts.data?.map((d) => titleCase(d.name)) ?? []}
+          onChange={onKecamatan}
+          loading={districts.isPending && !!sourceCity}
+          placeholder="Pilih kecamatan"
+          emptyText="Belum ada daftar; ketik nama kecamatan di kolom cari."
         />
-      </label>
-      <datalist id="kecamatan-options">
-        {districts.data?.map((d) => (
-          <option key={d.id} value={titleCase(d.name)} />
-        ))}
-      </datalist>
-      <span className="text-xs text-gray-500">
-        {districts.isPending && sourceCity
-          ? 'Memuat daftar kecamatan…'
-          : districts.isError
-            ? `Daftar kecamatan tidak dapat dimuat: ${messageFor(districts.error)}. Ketik manual.`
-            : sourceName
-              ? `Daftar kecamatan ${titleCase(sourceName)} (MAGMA).`
-              : outside
-                ? 'Pilih provinsi dan kabupaten/kota.'
-                : 'Simpan Wilayah dulu untuk daftar kecamatan, atau ketik manual.'}{' '}
-        {outside ? (
-          <button type="button" onClick={() => setOutside(false)} className="text-blue-700 hover:underline">
-            {area?.city_name ? `Kembali ke ${titleCase(area.city_name)}` : 'Tutup'}
-          </button>
-        ) : (
-          <button type="button" onClick={openOutside} className="text-blue-700 hover:underline">
-            Kecamatan di luar kabupaten
-          </button>
+        <span className="text-xs text-gray-500">
+          {districts.isPending && sourceCity
+            ? 'Memuat daftar kecamatan…'
+            : districts.isError
+              ? `Daftar kecamatan tidak dapat dimuat: ${messageFor(districts.error)}. Ketik manual.`
+              : sourceName
+                ? `Daftar kecamatan ${titleCase(sourceName)} (MAGMA).`
+                : outside
+                  ? 'Pilih provinsi dan kabupaten/kota.'
+                  : 'Simpan Wilayah dulu untuk daftar kecamatan, atau ketik manual.'}{' '}
+          {outside ? (
+            <button type="button" onClick={() => setOutside(false)} className="text-blue-700 hover:underline">
+              {area?.city_name ? `Kembali ke ${titleCase(area.city_name)}` : 'Tutup'}
+            </button>
+          ) : (
+            <button type="button" onClick={openOutside} className="text-blue-700 hover:underline">
+              Kecamatan di luar kabupaten
+            </button>
+          )}
+        </span>
+        {outside && (
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <SearchSelect
+              label="Provinsi"
+              allowCustom={false}
+              value={provinceId}
+              options={provinces.data?.map((p) => ({ value: p.id, label: p.name })) ?? []}
+              onChange={(id) => {
+                if (id !== provinceId) setCityId('')
+                setProvinceId(id)
+              }}
+              loading={provinces.isPending}
+              disabled={!provinces.data}
+              placeholder={provinces.isPending ? 'Memuat…' : 'Pilih provinsi'}
+            />
+            <SearchSelect
+              label="Kabupaten/Kota"
+              allowCustom={false}
+              value={cityId}
+              options={cities.data?.filter((c) => c.id !== area?.city_id).map((c) => ({ value: c.id, label: c.name })) ?? []}
+              onChange={setCityId}
+              loading={cities.isPending}
+              disabled={!cities.data}
+              placeholder={!provinceId ? 'Pilih provinsi dulu' : cities.isPending ? 'Memuat…' : 'Pilih kabupaten/kota'}
+            />
+          </div>
         )}
-      </span>
-      {outside && (
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <select
-            aria-label="Provinsi"
-            value={provinceId}
-            onChange={(e) => {
-              setProvinceId(e.target.value)
-              setCityId('')
-            }}
-            className={input}
-            disabled={!provinces.data}
-          >
-            <option value="">{provinces.isPending ? 'Memuat…' : 'Pilih provinsi'}</option>
-            {provinces.data?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Kabupaten/Kota"
-            value={cityId}
-            onChange={(e) => setCityId(e.target.value)}
-            className={input}
-            disabled={!cities.data}
-          >
-            <option value="">{!provinceId ? 'Pilih provinsi dulu' : cities.isPending ? 'Memuat…' : 'Pilih kabupaten/kota'}</option>
-            {cities.data
-              ?.filter((c) => c.id !== area?.city_id)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-          </select>
-        </div>
-      )}
-    </div>
+      </div>
+      <div className="text-sm">
+        <SearchSelect
+          label="Nama desa/kelurahan"
+          required
+          value={name}
+          options={desa.data?.villages.map((v) => v.name) ?? []}
+          onChange={pickName}
+          loading={!!chosenKec && desa.isPending}
+          placeholder="Pilih desa/kelurahan"
+          emptyText="Belum ada daftar; ketik nama desa di kolom cari."
+        />
+        <span className="text-xs text-gray-500">{desaHint}</span>
+        {filledFrom && (
+          <span className="block text-xs text-amber-700">
+            Koordinat diisi dengan titik tengah Desa {filledFrom}. Periksa di peta; ganti jika posnya di tempat lain.
+          </span>
+        )}
+      </div>
+    </>
   )
 }
