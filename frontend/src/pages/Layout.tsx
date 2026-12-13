@@ -1,21 +1,22 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useDemoLogin, useLogout, useMe } from '../auth/session'
 import ErrorBoundary from '../components/ErrorBoundary'
+import NavIcon, { type IconName } from '../components/NavIcon'
 import { Button } from '../components/ui'
 
-const NAV = {
+const NAV: Record<'operator' | 'coordinator', { to: string; label: string; icon: IconName }[]> = {
   operator: [
-    { to: '/', label: 'Kotak masuk' },
-    { to: '/simulation', label: 'Simulasi' },
-    { to: '/villages', label: 'Desa' },
-    { to: '/area', label: 'Wilayah' },
-    { to: '/health', label: 'Sistem' },
+    { to: '/', label: 'Kotak masuk', icon: 'inbox' },
+    { to: '/simulation', label: 'Simulasi', icon: 'replay' },
+    { to: '/villages', label: 'Desa', icon: 'home' },
+    { to: '/area', label: 'Wilayah', icon: 'pin' },
+    { to: '/health', label: 'Sistem', icon: 'pulse' },
   ],
   coordinator: [
-    { to: '/', label: 'Persetujuan' },
-    { to: '/villages', label: 'Desa' },
-    { to: '/area', label: 'Wilayah' },
-    { to: '/health', label: 'Sistem' },
+    { to: '/', label: 'Persetujuan', icon: 'approve' },
+    { to: '/villages', label: 'Desa', icon: 'home' },
+    { to: '/area', label: 'Wilayah', icon: 'pin' },
+    { to: '/health', label: 'Sistem', icon: 'pulse' },
   ],
 }
 
@@ -47,9 +48,10 @@ export default function Layout() {
                 to={n.to}
                 end={n.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-md px-3 py-2 ${isActive ? 'bg-sky-50 font-medium text-sky-800' : 'text-gray-600 hover:bg-gray-100'}`
+                  `inline-flex items-center gap-1.5 rounded-md px-3 py-2 ${isActive ? 'bg-sky-50 font-medium text-sky-800' : 'text-gray-600 hover:bg-gray-100'}`
                 }
               >
+                <NavIcon name={n.icon} />
                 {n.label}
               </NavLink>
             ))}
