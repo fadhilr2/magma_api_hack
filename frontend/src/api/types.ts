@@ -152,7 +152,8 @@ export type FollowUpCandidate =
     }
 
 /** backend/app/localise/area.py AreaService.volcanoes() */
-export type Volcano = { code: string; name: string; level: number | null }
+/** province_ids: MAGMA provinces named in the volcano's own province text (backend/app/localise/area.py) */
+export type Volcano = { code: string; name: string; level: number | null; province: string; province_ids: string[] }
 
 /** backend/app/localise/area.py area_dict(); configured=false means the .env fallback */
 export type Area = {

@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.drafting.builder import DraftBuilder, same_volcano, village_section
-from app.localise.area import watched_codes
+from app.localise.area import province_ids_for, watched_codes
 from app.localise.service import parse_zones
 from app.main import create_app
 from app.models import AreaConfig
@@ -257,6 +257,30 @@ def test_reference_lists(api):
     assert api.get("/api/ref/provinces/11/cities").json()[0] == {"id": "1107", "name": "KABUPATEN ACEH BARAT"}
     kra = next(v for v in api.get("/api/ref/volcanoes").json() if v["code"] == "KRA")
     assert kra["name"] == "Anak Krakatau"
+    assert kra["province_ids"] == ["18"] and kra["province"] == "Lampung"
+
+
+@pytest.mark.parametrize("text,names", [
+    ("Daerah Istimewa Yogyakarta dan Jawa Tengah", ["DI YOGYAKARTA", "JAWA TENGAH"]),  # Merapi
+    ("Daerah Istimewa Aceh", ["ACEH"]),
+    ("Jambi, Sumatera Barat", ["JAMBI", "SUMATERA BARAT"]),
+    ("Maluku Utara", ["MALUKU UTARA"]),  # not MALUKU
+    ("  jawa   timur ", ["JAWA TIMUR"]),
+    ("", []),
+    (None, []),
+    ("Atlantis", []),
+])
+def test_province_ids_for(text, names):
+    provinces = load_fixture("area_provinces__200.json")["data"]
+    by_name = {p["name"]: p["id"] for p in provinces}
+    assert province_ids_for(text, provinces) == [by_name[n] for n in names]
+
+
+def test_every_volcano_province_text_matches_a_province():
+    provinces = load_fixture("area_provinces__200.json")["data"]
+    unmatched = [(v["ga_code"], v["ga_prov_gapi"]) for v in load_fixture("volcano_list__200.json")
+                 if v.get("ga_prov_gapi") and not province_ids_for(v["ga_prov_gapi"], provinces)]
+    assert unmatched == []
 
 
 def save_codes(engine, codes: list[str]) -> None:

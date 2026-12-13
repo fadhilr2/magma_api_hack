@@ -61,6 +61,7 @@ function AreaForm({ area }: { area: AreaT }) {
     pusdalops_contact: area.pusdalops_contact,
   })
   const [filter, setFilter] = useState('')
+  const [showOutside, setShowOutside] = useState(false)
   const provinces = useProvinces()
   const cities = useCities(form.province_id || null)
   const volcanoes = useVolcanoes()
@@ -74,9 +75,17 @@ function AreaForm({ area }: { area: AreaT }) {
   const toggle = (code: string, on: boolean) =>
     set('volcano_codes', on ? [...form.volcano_codes, code] : form.volcano_codes.filter((c) => c !== code))
   const f = filter.trim().toLowerCase()
-  const list = [...(volcanoes.data ?? [])]
-    .filter((v) => !f || chosen.has(v.code) || v.name.toLowerCase().includes(f) || v.code.toLowerCase().includes(f))
-    .sort((a, b) => Number(chosen.has(b.code)) - Number(chosen.has(a.code)) || a.name.localeCompare(b.name))
+  const province = form.province_id
+  const provinceName = provinces.data?.find((p) => p.id === province)?.name
+  // In the chosen province by MAGMA's own province text; regencies are too incomplete to match.
+  const inProvince = (v: Volcano) => !province || v.province_ids.includes(province)
+  const matches = (v: Volcano) => !f || v.name.toLowerCase().includes(f) || v.code.toLowerCase().includes(f)
+  const byChosenThenName = (a: Volcano, b: Volcano) =>
+    Number(chosen.has(b.code)) - Number(chosen.has(a.code)) || a.name.localeCompare(b.name)
+  const all = volcanoes.data ?? []
+  // Chosen volcanoes always show; a search looks through every volcano.
+  const list = all.filter((v) => chosen.has(v.code) || (matches(v) && (inProvince(v) || f !== ''))).sort(byChosenThenName)
+  const outside = f ? [] : all.filter((v) => !chosen.has(v.code) && !inProvince(v)).sort(byChosenThenName)
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -121,21 +130,34 @@ function AreaForm({ area }: { area: AreaT }) {
         <legend className="text-gray-700">Gunung api dipantau ({form.volcano_codes.length})</legend>
         <input placeholder="Cari nama atau kode, mis. Merapi / MER" value={filter} onChange={(e) => setFilter(e.target.value)} className={input} />
         {volcanoes.isError && <ErrorLine>{messageFor(volcanoes.error)}</ErrorLine>}
+        {province && !f && (
+          <p className="mt-2 text-xs text-gray-500">
+            Gunung api di provinsi {provinceName ?? 'terpilih'} (menurut data MAGMA), ditambah yang sudah dipilih.
+          </p>
+        )}
         <ul className="mt-2 max-h-64 divide-y divide-gray-100 overflow-auto rounded-md border border-gray-200">
           {volcanoes.isPending && <li className="px-3 py-2 text-gray-500">Memuat…</li>}
-          {list.map((v: Volcano) => (
-            <li key={v.code}>
-              <label className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50">
-                <input type="checkbox" checked={chosen.has(v.code)} onChange={(e) => toggle(v.code, e.target.checked)} />
-                <span className="text-gray-900">{v.name}</span>
-                <span className="text-gray-500">({v.code})</span>
-                <span className={`ml-auto text-xs ${(v.level ?? 0) >= 3 ? 'font-medium text-red-700' : 'text-gray-500'}`}>
-                  {LEVEL_TERM[v.level ?? 0] ?? '-'}
-                </span>
-              </label>
-            </li>
+          {volcanoes.isSuccess && list.length === 0 && (
+            <li className="px-3 py-2 text-gray-500">{f ? 'Tidak ada yang cocok.' : 'Tidak ada gunung api di provinsi ini menurut MAGMA.'}</li>
+          )}
+          {list.map((v) => (
+            <VolcanoRow key={v.code} v={v} checked={chosen.has(v.code)} outside={!inProvince(v)} onToggle={toggle} />
           ))}
         </ul>
+        {province && outside.length > 0 && (
+          <div className="mt-2">
+            <button type="button" onClick={() => setShowOutside((x) => !x)} className="text-sm text-blue-700 hover:underline">
+              {showOutside ? 'Sembunyikan' : 'Tampilkan'} gunung api di luar provinsi ({outside.length})
+            </button>
+            {showOutside && (
+              <ul className="mt-2 max-h-64 divide-y divide-gray-100 overflow-auto rounded-md border border-gray-200">
+                {outside.map((v) => (
+                  <VolcanoRow key={v.code} v={v} checked={false} outside onToggle={toggle} />
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
@@ -175,5 +197,26 @@ function AreaForm({ area }: { area: AreaT }) {
       </div>
       {save.isError && <ErrorLine>{messageFor(save.error)}</ErrorLine>}
     </form>
+  )
+}
+
+function VolcanoRow({ v, checked, outside, onToggle }: {
+  v: Volcano
+  checked: boolean
+  outside: boolean
+  onToggle: (code: string, on: boolean) => void
+}) {
+  return (
+    <li>
+      <label className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50">
+        <input type="checkbox" checked={checked} onChange={(e) => onToggle(v.code, e.target.checked)} />
+        <span className="text-gray-900">{v.name}</span>
+        <span className="text-gray-500">({v.code})</span>
+        {outside && v.province && <span className="truncate text-xs text-gray-400">{v.province}</span>}
+        <span className={`ml-auto shrink-0 text-xs ${(v.level ?? 0) >= 3 ? 'font-medium text-red-700' : 'text-gray-500'}`}>
+          {LEVEL_TERM[v.level ?? 0] ?? '-'}
+        </span>
+      </label>
+    </li>
   )
 }
