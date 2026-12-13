@@ -241,6 +241,8 @@ Semua komponen berlisensi *open source* (MIT, BSD, Apache-2.0, MPL-2.0, PSF, ISC
 
 Daftar lengkap dengan versi, sumber, dan lisensi setiap paket, beserta layanan eksternal: [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
+Teks lisensi pustaka yang ikut di dalam konsol dihasilkan otomatis saat `npm run build` dan disajikan aplikasi di [/third-party-licenses.txt](https://magmaapihack-production.up.railway.app/third-party-licenses.txt). Paket Python membawa berkas lisensinya sendiri di dalam image Docker.
+
 ## 12. Penggunaan asisten AI
 
 | Asisten | Kegunaan |

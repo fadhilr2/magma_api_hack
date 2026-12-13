@@ -4,6 +4,11 @@ Daftar komponen perangkat lunak Relay Peringatan: nama, versi, sumber, dan lisen
 
 Semua komponen berlisensi *open source*. Lisensi yang ada: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, MPL-2.0, PSF-2.0, ISC, 0BSD, MIT-0, dan BlueOak-1.0.0.
 
+## Teks lisensi
+
+- **Konsol**: pemampat kode menghapus komentar hak cipta pustaka, jadi `npm run build` menulis teks lisensi setiap paket yang ada di bundel ke `frontend/dist/third-party-licenses.txt` (plugin `thirdPartyLicenses` di `frontend/vite.config.ts`). Aplikasi menyajikannya di `/third-party-licenses.txt`.
+- **Server**: setiap paket Python terpasang bersama berkas lisensinya (`*.dist-info/licenses/`) di dalam image Docker.
+
 ## Layanan dan data eksternal
 
 | Layanan | Dipakai untuk | Sumber | Ketentuan |
